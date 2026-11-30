@@ -2,10 +2,11 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: ${0##*/} <host-directory> [--brew-upgrade] [darwin-rebuild arguments...]" >&2
+  echo "Usage: ${0##*/} <host-directory> [--brew-upgrade|--force-brew-upgrade] [darwin-rebuild arguments...]" >&2
   echo "Example: ${0##*/} nix/hosts/destngx-macbook-air switch --brew-upgrade" >&2
-  echo "  --brew-upgrade  also upgrade outdated Homebrew formulae/casks during activation;" >&2
-  echo "                  Claude Code only to a version \`claude-quota check-version\` allows" >&2
+  echo "  --brew-upgrade        also upgrade outdated Homebrew formulae/casks during activation;" >&2
+  echo "                        Claude Code only to a version \`claude-quota check-version\` allows" >&2
+  echo "  --force-brew-upgrade  upgrade all configured Homebrew formulae/casks without the check" >&2
   exit 2
 }
 
@@ -14,10 +15,15 @@ host_dir=$1
 shift
 
 config_suffix=
+force_brew_upgrade=false
 args=()
 for arg in "$@"; do
   case "$arg" in
     --brew-upgrade) config_suffix=-brew-upgrade ;;
+    --force-brew-upgrade)
+      config_suffix=-brew-upgrade
+      force_brew_upgrade=true
+      ;;
     *) args+=("$arg") ;;
   esac
 done
@@ -78,7 +84,7 @@ upgrade_all_but_claude_code() {
   done
 }
 
-if [[ -n $config_suffix ]] && ! claude_code_upgrade_allowed; then
+if [[ -n $config_suffix && $force_brew_upgrade != true ]] && ! claude_code_upgrade_allowed; then
   echo "Claude Code stays at its current version; everything else upgrades." >&2
   sudo darwin-rebuild ${args[@]+"${args[@]}"} --flake "$repo_dir#$host"
   for arg in ${args[@]+"${args[@]}"}; do
