@@ -19,9 +19,9 @@ Use it at the start of a mate session that follows a crash, a planned `sous rest
 
 1. **Check the engine.** Run `sous status`. It prints the engine, the machine, the generation and the task counts by state. When it fails, the engine is down, and every other command fails too. Do not read or write `~/.local/state/sous/` yourself and do not start the engine, which launchd does. Run `sous status` again after a minute. When it still fails after five minutes, the first mate tells the owner that the engine on that machine is down. A machine mate waits.
 2. **Know who you are.** `echo "$SOUS_AGENT"` prints your inbox name: `sous-mate` (the first mate) or `mate-<machine>`.
-3. **Drain the inbox in order.** Run `sous inbox`. It prints the events after your last acknowledgement, each with a `seq`, a `kind`, a task and a text. Handle each event, then acknowledge the last one you handled with `sous inbox --ack <seq>`. Never acknowledge an event before you handle it, because an acknowledged event does not come back. When you stop partway, acknowledge only up to the last event you finished.
+3. **Drain the inbox in order.** Run `sous inbox`. It prints the events after your last acknowledgement, each with a `seq`, a `kind`, a task and a text. A line that ends in `…` was cut, so read that event whole with `sous inbox show <seq>`. Handle each event, then acknowledge the last one you handled with `sous inbox --ack <seq>`. Never acknowledge an event before you handle it, because an acknowledged event does not come back. When you stop partway, acknowledge only up to the last event you finished.
 4. **List the open tasks.** Run `sous task ls`, then `sous task ls --state <state>` for each open state: `queued`, `starting`, `running`, `partial`, `blocked`, `reviewing`, `landing`, `waiting`, `stale` and `failed`. `sous task ls` lists the tasks of the engine on your machine. In v1 every worker runs on the mini.
-5. **Read each open task's record.** For each one, run `sous task show <id> | jq '{state, brief: .brief.goal, worker, report, decision, notes}'`. Read the notes from the end. A note that starts with `open work:` is something you saved before the restart, and it says what you were about to do.
+5. **Read each open task's record.** For each one, run `sous task show <id> --full | jq '{state, brief: .brief.goal, worker, report, decision, notes}'`. Read the notes from the end. A note that starts with `open work:` is something you saved before the restart, and it says what you were about to do.
 6. **Sort each task by what it waits for.**
    - `queued`, `starting`, `running`, `reviewing` and `landing` wait on the engine or a worker. Leave them alone. The engine supervises them.
    - `stale` and `failed`, and a `running` task the inbox reports as stuck, go to `recovering-a-stuck-worker`.
@@ -43,7 +43,7 @@ Gather:
 sous digest --since <since from the mark>     # merged and finished work, and what waits
 sous task ls                                  # everything running or open
 sous task ls --state ready                    # finished tasks, to find lookups
-sous task show <id> | jq '{state, shape: .shape, brief: .brief.goal, report, notes}'
+sous task show <id> --full | jq '{state, shape: .shape, brief: .brief.goal, report, notes}'
 ```
 
 Send these five sections, in this order, each as short bullets. Leave out a section only when it is empty:
@@ -85,7 +85,7 @@ sous away show                      # first mate only
 sous digest --since <since from the mark>   # first mate, when the mark says catch_up
 sous task ls --state stale
 sous task ls --state waiting
-sous task show <id> | jq '.notes[] | select(.text | startswith("open work:"))'
+sous task show <id> --full | jq '.notes[] | select(.text | startswith("open work:"))'
 ```
 
 ## Known pitfalls

@@ -11,13 +11,13 @@ A sous worker answers one question for one task. The deliverable is a report tha
 
 ## When to use it
 
-Use this runbook when `SOUS_TASK_ID` is set and the brief asks a question: why something happens, how something works, which option to pick, or what a document says. `sous task show "$SOUS_TASK_ID" | jq -r .shape` usually prints `investigate`. An alert from a monitor goes to `investigating-an-alert` instead.
+Use this runbook when `SOUS_TASK_ID` is set and the brief asks a question: why something happens, how something works, which option to pick, or what a document says. `sous task show "$SOUS_TASK_ID" --full | jq -r .shape` usually prints `investigate`. An alert from a monitor goes to `investigating-an-alert` instead.
 
 When the brief's shape is `ship` and it asks for the report as a file in a repo, such as a note in `obsidian-vaults`, writing that file is a change. Write it in the brief's gwf worktree with the `gwf` skill, commit it, and finish with the `opening-a-pr` runbook instead of step 7 below.
 
 ## Steps
 
-1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID"` and read `.brief`: the owner's words, the goal, the repo or folder, the context, the done condition, the verify commands, the timebox, the forbidden actions and the report shape. The report shape and the done condition are your rubric, because the reviewer grades the report against them. If the question is unclear or a field you need is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "<what is unclear>"` and stop.
+1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" --full` and read `.brief`: the owner's words, the goal, the repo or folder, the context, the done condition, the verify commands, the timebox, the forbidden actions and the report shape. The report shape and the done condition are your rubric, because the reviewer grades the report against them. If the question is unclear or a field you need is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "<what is unclear>"` and stop.
 2. **Stay read-only.** Read files, logs, history and docs in place. Do not edit the project. When you must run code that writes files, such as a build or a repro, work only in the task's scratch worktree. Use `.worker.worktree` when it is set, or make one with the `gwf` skill from the brief's base, and record its path with `sous task note "$SOUS_TASK_ID" "scratch worktree: <path>"`. Never commit in a scratch worktree. Sous removes it after the report only when it has no commits.
 3. **Gather evidence.** Find how the code or system works before you ask why. Read the code path, then the history with `git log --follow -p -- <file>`, `git blame -L <start>,<end> <file>` and `gh pr view <number>` for the PRs those commits name. Run the commands that show the behaviour, and keep each command with its output. For a document, cite the page or section of every claim.
 4. **Separate facts from guesses.** For each finding, say whether you observed it, read it in a cited source, or inferred it. For a cause, name the trigger, the condition that hides or exposes it, and the visible symptom. Name what would prove your leading answer wrong, and check it.
@@ -46,7 +46,7 @@ When the brief's timebox runs out, or your inbox says "timebox reached, report w
 
 ## Done when
 
-- `sous task show "$SOUS_TASK_ID" | jq -r .state` prints `ready`, `partial` or `blocked`, not `running`.
+- `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready`, `partial` or `blocked`, not `running`.
 - `.report.evidence` has all six sections, and `## Decisions for the owner` lists at least one decision or says `None.`
 - Every finding names a source that resolves: the file and line exist, the commit is in `git log`, the command runs.
 - `git status --short` in the project is unchanged from before the task, and a scratch worktree has no commits.
@@ -54,12 +54,12 @@ When the brief's timebox runs out, or your inbox says "timebox reached, report w
 ## Verify commands
 
 ```sh
-sous task show "$SOUS_TASK_ID" | jq '.brief | {goal, done, verify, report}'
-sous task show "$SOUS_TASK_ID" | jq '.brief.verify[]'     # run each one as written
+sous task show "$SOUS_TASK_ID" --full | jq '.brief | {goal, done, verify, report}'
+sous task show "$SOUS_TASK_ID" --full | jq '.brief.verify[]'     # run each one as written
 grep -c '^## ' "$report"                                  # 6
 grep -A3 '^## Decisions for the owner' "$report"
 git -C <scratch worktree> log --oneline "origin/<base>..HEAD"  # empty
-sous task show "$SOUS_TASK_ID" | jq '{state, report}'
+sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'
 ```
 
 ## Known pitfalls

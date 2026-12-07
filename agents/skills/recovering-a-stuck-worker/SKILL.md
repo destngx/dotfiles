@@ -20,7 +20,7 @@ Use it when the inbox has an event about a stale task, when a worker ended its t
 1. **Read the current state.** Run:
 
    ```sh
-   sous task show <id> | jq '{state, updated, worker, report, notes, decision}'
+   sous task show <id> --full | jq '{state, updated, worker, report, notes, decision}'
    sous inbox
    ```
 
@@ -31,7 +31,7 @@ Use it when the inbox has an event about a stale task, when a worker ended its t
    - The worker is busy and the timebox has not run out. A long turn is allowed. An unknown busy state counts as busy, never as idle.
    - The worker's context is low. Claude compacts and goes on, so that is no reason to restart it.
 3. **Answer from the brief.** When the worker is waiting on a question its brief answers, run `sous task note <id> "<the answer in one line, quoting the brief field>"`. For example, `sous task note t-20261103-4k7q2m "brief.branch is feat/task-list and brief.base is main. Use those."` Sous delivers the note to the worker's inbox and rings its doorbell.
-4. **Redirect a confused or looping worker.** Send one corrective note that names the next action, such as `sous task note <id> "Stop retrying the flaky e2e test. It is outside your scope. Run the unit tests in brief.verify, then file your report."` Check again after one heartbeat (10 minutes) with `sous task show <id> | jq '.worker.seen, .notes[-3:]'`.
+4. **Redirect a confused or looping worker.** Send one corrective note that names the next action, such as `sous task note <id> "Stop retrying the flaky e2e test. It is outside your scope. Run the unit tests in brief.verify, then file your report."` Check again after one heartbeat (10 minutes) with `sous task show <id> --full | jq '.worker.seen, .notes[-3:]'`.
 5. **Restart a wedged worker.** A worker is wedged when it is looping after a redirect, does not respond, hits the same obstacle again, or its pane has no agent. First record the progress so the new session starts from it, then restart it:
 
    ```sh
@@ -39,7 +39,7 @@ Use it when the inbox has an event about a stale task, when a worker ended its t
    sous restart task-<id>
    ```
 
-   Sous asks the worker to save its open work, waits up to 5 minutes for it to go idle, then starts a new session in the same worktree with the same task ID, the brief, the notes and a new token. The branch, commits and uncommitted files stay. Check it with `sous task show <id> | jq '.state, .worker.launches, .worker.seen'`: the state is `running`, `launches` went up by one, and `seen` is recent.
+   Sous asks the worker to save its open work, waits up to 5 minutes for it to go idle, then starts a new session in the same worktree with the same task ID, the brief, the notes and a new token. The branch, commits and uncommitted files stay. Check it with `sous task show <id> --full | jq '.state, .worker.launches, .worker.seen'`: the state is `running`, `launches` went up by one, and `seen` is recent.
 6. **Stop after the second failed restart.** When the worker is still stuck after two restarts in this recovery, do not restart it again. Record the failure with `sous task note <id> "recovery failed after 2 restarts: <what happened>"`. The first mate then tells the owner in one message: what failed, what is kept (the branch, the commits and the worktree path from `.worker.worktree`), what it means for the goal, and the options, such as cancel, restart with a narrower brief, or leave it for the owner to look at. Follow `decisions-and-the-digest` for that message and for quiet hours. A machine mate leaves the note and the first mate picks it up.
 
 ### A stuck machine mate
@@ -58,8 +58,8 @@ One of these holds, and `sous task show <id>` shows it:
 
 ```sh
 sous status
-sous task show <id> | jq '{state, worker: {busy: .worker.busy, seen: .worker.seen, launches: .worker.launches, blocks: .worker.blocks}}'
-sous task show <id> | jq '.notes[-5:]'
+sous task show <id> --full | jq '{state, worker: {busy: .worker.busy, seen: .worker.seen, launches: .worker.launches, blocks: .worker.blocks}}'
+sous task show <id> --full | jq '.notes[-5:]'
 sous inbox
 ```
 

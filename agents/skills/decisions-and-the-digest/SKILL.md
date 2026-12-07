@@ -36,7 +36,7 @@ When `catch_up` is `true` (the `reason` is `first`, `away`, `gap` for 2 hours or
 - A worker that ended its turns without a report gets one reminder, and then the engine opens one decision.
 - A held decision comes back. When the date of a `later` passes, the engine puts a `decision` event in your inbox. Ask again, and say it came back from "later".
 
-`sous task show <id> | jq .decision` holds the open question with its `question`, `options`, `recommend`, `why` and `at`.
+`sous task show <id> --full | jq .decision` holds the open question with its `question`, `options`, `recommend`, `why` and `at`.
 
 ## Steps
 
@@ -45,7 +45,7 @@ When `catch_up` is `true` (the `reason` is `first`, `away`, `gap` for 2 hours or
    ```sh
    sous task ls --state waiting
    sous task ls --state blocked
-   sous task show <id> | jq '{state, urgent, brief: .brief.goal, decision, report: .report.summary}'
+   sous task show <id> --full | jq '{state, urgent, brief: .brief.goal, decision, report: .report.summary}'
    ```
 
    Read every open decision, not only the newest event. A decision followed by later events is still open.
@@ -70,7 +70,7 @@ When `catch_up` is `true` (the `reason` is `first`, `away`, `gap` for 2 hours or
    - "Later" or "ask me tomorrow" is a hold, not a choice. Run `sous decide <id> later --until <date> --words "<the owner's exact words>"`. `<date>` is `2026-11-05` (07:00 that day), `"2026-11-05 09:30"`, an RFC 3339 time or a duration such as `36h`, and must be in the future. When the owner gives no date, ask for one. The engine raises the decision in your inbox on that date, and you ask again. A decision never times out to a default, and no one answers it for the owner.
    - "Check again" is not an answer either. Read the task, record what you find with `sous task note`, and send the decision again with the new facts, or note it as moot as in step 2.
    - When the answer changes what a worker must build, the engine passes it on. Do not edit the brief.
-6. **Confirm it took.** Run `sous task show <id> | jq '{state, decision}'`. The state has moved on from `waiting` or `blocked`, for example to `landing` after a merge approval.
+6. **Confirm it took.** Run `sous task show <id> --full | jq '{state, decision}'`. The state has moved on from `waiting` or `blocked`, for example to `landing` after a merge approval.
 
 ## The morning digest
 
@@ -78,7 +78,7 @@ At 07:00, or when the owner first writes after quiet hours, send the digest. Run
 
 - **Attention.** When away mode was on, start with the Attention list: the actions taken from the away instructions and every landing made while the owner was away, each with its evidence (head, reviewer, PR) and the words relied on.
 - **Open decisions.** Urgent first, then the oldest, with the aged ones marked. Each one still goes out as its own message, in the shape from step 4, after the summary.
-- **Automatic decisions.** Workers on `auto` profiles decide within their brief and record each choice as a `decision:` note. List each one with its reason and how to reverse it, from `sous task show <id> | jq '.notes[] | select(.text | startswith("decision:"))'`.
+- **Automatic decisions.** Workers on `auto` profiles decide within their brief and record each choice as a `decision:` note. List each one with its reason and how to reverse it, from `sous task show <id> --full | jq '.notes[] | select(.text | startswith("decision:"))'`.
 - **Held for later.** Each decision held with `later`, with its date.
 - **What landed.** Tasks in `landed`, with the branch and PR.
 - **What failed or stalled.** Tasks in `failed`, `stale` or `partial`, with what is kept and what is left.
@@ -127,7 +127,7 @@ An `owner-note` event is something the owner typed into a shell with `sous note`
 ## Done when
 
 - `sous task ls --state waiting` lists only tasks whose decision was sent, is held for the digest, or was held with `sous decide <id> later --until <date>`.
-- Every answered decision was recorded with `sous decide` and the owner's words, and `sous task show <id> | jq .state` shows the task moved on.
+- Every answered decision was recorded with `sous decide` and the owner's words, and `sous task show <id> --full | jq .state` shows the task moved on.
 - No two unrelated decisions went out in one message, and nothing that is not urgent went out between 23:00 and 07:00.
 - Every owner message was marked with `sous owner mark`, and a due catch-up got its recap before the answer.
 - Every decision held with `later` has a date, and a held decision that came back was asked again.
@@ -139,7 +139,7 @@ date +%H:%M
 sous inbox
 sous task ls --state waiting
 sous task ls --state blocked
-sous task show <id> | jq '{state, urgent, decision, notes: .notes[-3:]}'
+sous task show <id> --full | jq '{state, urgent, decision, notes: .notes[-3:]}'
 sous digest
 sous away show
 ```

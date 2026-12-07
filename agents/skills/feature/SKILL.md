@@ -15,8 +15,8 @@ Use this runbook when `SOUS_TASK_ID` is set and the brief asks for new or extend
 
 ## Steps
 
-1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID"` and read `.brief`. It holds the owner's words, the goal, the repo, the branch and base, the scope (`write` and `deny` paths), the context, the done condition, the verify commands, the timebox, the forbidden actions and the report shape. Compare the branch and base with the brief you were started with. If they differ, or a field you need is empty, do not guess. File `sous task report "$SOUS_TASK_ID" --status blocked --summary "<what is missing or differs>"` and stop.
-2. **Get the worktree with the `gwf` skill.** When `.worker.worktree` in `sous task show` names a worktree and your working directory is inside it, stay there. Otherwise run `cd "$(gwf create <branch> <base>)"` with the brief's branch and base. If `gwf` prints `skipped untrusted .gwf/setup` or `.gwf/setup failed`, report `blocked` with the command the owner runs from the worktree, `gwf trust`. Do not install dependencies another way.
+1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" --full` and read `.brief`. It holds the owner's words, the goal, the repo, the branch and base, the scope (`write` and `deny` paths), the context, the done condition, the verify commands, the timebox, the forbidden actions and the report shape. Compare the branch and base with the brief you were started with. If they differ, or a field you need is empty, do not guess. File `sous task report "$SOUS_TASK_ID" --status blocked --summary "<what is missing or differs>"` and stop.
+2. **Get the worktree with the `gwf` skill.** When `.worker.worktree` in `sous task show --full` names a worktree and your working directory is inside it, stay there. Otherwise run `cd "$(gwf create <branch> <base>)"` with the brief's branch and base. If `gwf` prints `skipped untrusted .gwf/setup` or `.gwf/setup failed`, report `blocked` with the command the owner runs from the worktree, `gwf trust`. Do not install dependencies another way.
 3. **Read the repo's rules.** Read the repo's `AGENTS.md` and the files the goal touches. Find how the repo already solves the nearest problem, and follow that pattern. Note which of the repo's own verify commands cover the code you will change, such as its test, lint, typecheck and build targets. You run those as well as the brief's `verify` list.
 4. **Decide the design before you write code.** Name the data shape, the files you will change and how you will prove the feature works. Keep every change inside the brief's `scope.write` paths and outside `scope.deny`. When the goal needs a path outside the scope, or a choice the brief does not settle, see "Decisions" below.
 5. **Build in small units.** Make one change, run the narrowest check that covers it, then commit. Write conventional commits in the repo's style. Commits carry no agent name, no task ID and no `Co-Authored-By` line. Add tests for the new behaviour next to the existing tests for that code. Step 7 squashes these commits into one before the report.
@@ -47,7 +47,7 @@ The brief's `timebox` is a hard stop. When it runs out, or your inbox says "time
 
 All of these hold, and anyone can check them:
 
-- `sous task show "$SOUS_TASK_ID" | jq -r .state` prints `ready` or a later state (`reviewing`, `landing`, `landed`, `waiting`).
+- `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready` or a later state (`reviewing`, `landing`, `landed`, `waiting`).
 - `.report.head` equals `git rev-parse HEAD` in the worktree and `git ls-remote origin "refs/heads/<branch>"`. After a `--force-push` report, the remote matches once the machine mate's lease push has run.
 - `gh pr view <branch> --json state,isDraft,baseRefName` shows `OPEN`, `false` and the brief's base.
 - `.report.evidence` lists every verify command with its exit code and output, and each one exited 0.
@@ -59,13 +59,13 @@ All of these hold, and anyone can check them:
 Run these from the worktree root. `<base>` and `<branch>` come from the brief.
 
 ```sh
-sous task show "$SOUS_TASK_ID" | jq '.brief.verify[]'        # the brief's verify list; run each one as written
+sous task show "$SOUS_TASK_ID" --full | jq '.brief.verify[]'        # the brief's verify list; run each one as written
 git status --short                                            # empty: everything is committed
 git diff --name-only "origin/<base>...HEAD"                   # every path is in scope
 git log --oneline "origin/<base>..HEAD"                       # exactly one commit
 git rev-parse HEAD; git ls-remote origin "refs/heads/<branch>" # the same SHA twice
 gh pr view <branch> --json url,state,isDraft,baseRefName,headRefOid
-sous task show "$SOUS_TASK_ID" | jq '{state, report}'
+sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'
 ```
 
 ## Known pitfalls

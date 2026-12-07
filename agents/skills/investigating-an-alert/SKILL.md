@@ -11,11 +11,11 @@ A monitor, such as `cpu-watch-example`, raises an alert with `sous task add --so
 
 ## When to use it
 
-Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" | jq -r .source` names a monitor rather than `owner`. A question the owner asked goes to `writing-a-report`.
+Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" --full | jq -r .source` names a monitor rather than `owner`. A question the owner asked goes to `writing-a-report`.
 
 ## Steps
 
-1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" | jq '{source, key, machine, created, brief}'`. The `source` is the monitor, the `key` is the alert's fingerprint, and `.brief.context` holds what the monitor saw, such as the process, the reading and the time. Write down the alert time and what crossed which threshold. If the context is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "the alert carries no reading"` and stop.
+1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" --full | jq '{source, key, machine, created, brief}'`. The `source` is the monitor, the `key` is the alert's fingerprint, and `.brief.context` holds what the monitor saw, such as the process, the reading and the time. Write down the alert time and what crossed which threshold. If the context is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "the alert carries no reading"` and stop.
 2. **Check whether it is still happening.** Run the read-only check that matches the alert, and note the time you ran it:
 
    | Alert | Read-only checks |
@@ -25,7 +25,7 @@ Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" 
    | Disk | `df -h`, `du -xhd 1 <mount or folder> 2>/dev/null \| sort -h \| tail -15` |
    | A service or port | `lsof -nP -iTCP -sTCP:LISTEN`, `launchctl list \| grep <label>`, the service's own log |
 
-3. **Find what owns it.** For a process, read its parent chain with `ps -o pid,ppid,lstart,command -p <pid>`, its working folder with `lsof -a -p <pid> -d cwd`, and its open files with `lsof -p <pid> | head -40`. Map it to a project under `~/projects`, a launchd job or a sous worker. `sous task ls --state running` lists the running tasks, and `sous task show <id> | jq .worker` names each worker's worktree.
+3. **Find what owns it.** For a process, read its parent chain with `ps -o pid,ppid,lstart,command -p <pid>`, its working folder with `lsof -a -p <pid> -d cwd`, and its open files with `lsof -p <pid> | head -40`. Map it to a project under `~/projects`, a launchd job or a sous worker. `sous task ls --state running` lists the running tasks, and `sous task show <id> --full | jq .worker` names each worker's worktree.
 4. **Find the cause.** Keep three facts apart:
    - the trigger, the event that started it, such as a watch loop, a build or a cron job
    - the masking condition, the state that makes it happen now and not always, such as a large cache, a sleep and wake or a second copy of the same job
@@ -58,17 +58,17 @@ When the brief's timebox runs out, or your inbox says "timebox reached, report w
 
 ## Done when
 
-- `sous task show "$SOUS_TASK_ID" | jq -r .state` prints `ready`, `partial` or `blocked`.
+- `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready`, `partial` or `blocked`.
 - `.report.evidence` has all six sections, `## Still happening` has a timed check, and `## Decisions for the owner` lists a decision or says `None.`
 - The process, service or files the alert named are in the same state as before the task, apart from changes the report shows were not yours.
 
 ## Verify commands
 
 ```sh
-sous task show "$SOUS_TASK_ID" | jq '{source, key, brief: .brief.context}'
-sous task show "$SOUS_TASK_ID" | jq '.brief.verify[]'   # run each one as written
+sous task show "$SOUS_TASK_ID" --full | jq '{source, key, brief: .brief.context}'
+sous task show "$SOUS_TASK_ID" --full | jq '.brief.verify[]'   # run each one as written
 grep -c '^## ' "$report"                                # 6
-sous task show "$SOUS_TASK_ID" | jq '{state, report}'
+sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'
 ```
 
 ## Known pitfalls

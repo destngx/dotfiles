@@ -15,7 +15,7 @@ Use it at the end of the `feature` and `bug-fix` runbooks, at the end of a ship 
 
 ## Steps
 
-1. **Check the branch and base.** Run `sous task show "$SOUS_TASK_ID" | jq '.brief | {repo, branch, base, verify}'`. Then check that `git branch --show-current` prints the brief's branch and that `pwd` is inside the task's worktree. If either differs, file `--status blocked` with what differs and stop.
+1. **Check the branch and base.** Run `sous task show "$SOUS_TASK_ID" --full | jq '.brief | {repo, branch, base, verify}'`. Then check that `git branch --show-current` prints the brief's branch and that `pwd` is inside the task's worktree. If either differs, file `--status blocked` with what differs and stop.
 2. **Check the tree.** `git status --short` must print nothing. Commit any finished work. Leave out debug edits, scratch files and generated output the repo does not track.
 3. **Squash to one commit.** Every PR lands as exactly one new commit on its base. Run `git log --oneline "origin/<base>..HEAD"`. When it lists more than one commit, run `git reset --soft "$(git merge-base origin/<base> HEAD)"` and make one `git commit`. Its message is a conventional commit in the repo's style that names the whole change, such as `feat(wealth-management): add CSV export to transactions`. The commit, the branch and the PR carry no agent name, no task ID and no `Co-Authored-By` line. Squash again before every ready report, including after the commits that fix a reviewer's issues, and fold any later change into the one commit with `git commit --amend` instead of adding a second one. When the branch is already on the remote, whoever pushed it, the squash rewrites it like the rebase in step 4: skip the push in step 7 and file the report in step 9 with `--force-push`. You never force-push yourself.
 4. **Rebase onto the latest base before every ready report.** Ask your machine mate for a fetch with `sous task ask "$SOUS_TASK_ID" "Please fetch origin in this task's repo" --short "Get the latest code from GitHub"`, wait for its answer in `sous inbox`, then run `git rebase origin/<base>`, even when you rebased earlier, because the base may have moved since. The branch then already holds the latest base when it goes to review and landing. Your sandbox holds no git credential, so never run `git fetch` yourself: the machine mate runs `git fetch origin` in the task's repo with the owner's credentials and answers with its exit code. When the fetch fails, rebase onto the `origin/<base>` you have and say so in the report. Write down every file git reports as conflicted. Resolve each one so that both the base's change and yours survive, then `git add` it and `git rebase --continue`. Never use `-X ours`, `-X theirs` or `git checkout --ours/--theirs` to make a conflict go away. When the two changes cannot both hold, or the fix is a product choice, ask with `sous task ask` instead of picking a side. Step 6 then reruns the verify commands on the rebased head. List the conflicted files in the report summary. When the branch is already on the remote, whoever pushed it (sous or you in step 7 of an earlier round), the rebase rewrites it: skip the push in step 7 and file the report in step 9 with `--force-push`, so your machine mate pushes it with `sous task push --force-with-lease`, which fails if anyone else pushed there since.
@@ -55,12 +55,12 @@ Use it at the end of the `feature` and `bug-fix` runbooks, at the end of a ship 
      --pr "<PR URL>"
    ```
 
-   Add `--force-push` when step 3 or 4 rewrote a branch that is already on the remote. The command prints one line. Check it with `sous task show "$SOUS_TASK_ID" | jq '{state, report}'`.
+   Add `--force-push` when step 3 or 4 rewrote a branch that is already on the remote. The command prints one line. Check it with `sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'`.
 10. **Stop.** Do not merge, do not wait on CI, and do not run `gwf rm`. The reviewer reruns your verify commands, and the engine lands the work and cleans up.
 
 ## Done when
 
-- `sous task show "$SOUS_TASK_ID" | jq -r .state` prints `ready` or a later state.
+- `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready` or a later state.
 - `.report.head`, `git rev-parse HEAD` and `git ls-remote origin "refs/heads/<branch>"` show the same SHA. After a `--force-push` report, the remote shows it once the machine mate's lease push has run.
 - `git log --oneline "origin/<base>..HEAD"` prints exactly one commit.
 - `.report.pr` is the URL that `gh pr view <branch> --json url` prints, and the PR is `OPEN`, not a draft, against the brief's base.
@@ -75,7 +75,7 @@ git log --oneline "origin/<base>..HEAD"   # exactly one commit
 git diff --name-only "origin/<base>...HEAD"
 git rev-parse HEAD; git ls-remote origin "refs/heads/<branch>"
 gh pr view <branch> --json url,state,isDraft,baseRefName,headRefOid
-sous task show "$SOUS_TASK_ID" | jq '{state, report}'
+sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'
 ```
 
 ## Known pitfalls

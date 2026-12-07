@@ -15,7 +15,7 @@ Use this runbook when `SOUS_TASK_ID` is set and the brief says something is brok
 
 ## Steps
 
-1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID"` and read `.brief`: the owner's words, the goal, the repo, the branch and base, the scope, the context, the done condition, the verify commands, the timebox and the forbidden actions. When the context holds an earlier investigation's report, start from its findings and check them, rather than starting over. If the branch or base differs from the brief you were started with, or a field you need is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "<what is missing or differs>"` and stop.
+1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" --full` and read `.brief`: the owner's words, the goal, the repo, the branch and base, the scope, the context, the done condition, the verify commands, the timebox and the forbidden actions. When the context holds an earlier investigation's report, start from its findings and check them, rather than starting over. If the branch or base differs from the brief you were started with, or a field you need is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "<what is missing or differs>"` and stop.
 2. **Get the worktree with the `gwf` skill.** When `.worker.worktree` names a worktree and your working directory is inside it, stay there. Otherwise run `cd "$(gwf create <branch> <base>)"` with the brief's branch and base. If `gwf` reports a skipped or failed `.gwf/setup`, report `blocked` with the command the owner runs from the worktree, `gwf trust`.
 3. **Write down the observed behaviour.** Start from what the user sees, not from an error string or a guess about the code. Record the expected behaviour, the observed behaviour, the setup, the inputs and how often it happens.
 4. **Reproduce it yourself.** Drive the real path the user takes: the CLI command, the HTTP call, the screen through the app's verify skill. If it does not reproduce, tighten the conditions or add logging until it does. When a faithful repro is not possible or not safe, write down why and use the closest path, and say in the report that it is not the same evidence. Keep the exact repro command, because it becomes the regression check.
@@ -47,7 +47,7 @@ When the brief's timebox runs out, or your inbox says "timebox reached, report w
 
 ## Done when
 
-- `sous task show "$SOUS_TASK_ID" | jq -r .state` prints `ready` or a later state.
+- `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready` or a later state.
 - `.report.evidence` holds the repro command with its failing output before the fix and its passing output after it, and every verify command with exit code 0.
 - `git log --oneline "origin/<base>..HEAD"` prints exactly one commit, and `.report.evidence` names the check commit that failed before the fix commit was made, or the report says why there is no separate check.
 - `.report.head` equals `git rev-parse HEAD` and the pushed branch (after a `--force-push` report, once the machine mate's lease push has run), and `gh pr view <branch> --json state,isDraft,baseRefName` shows `OPEN`, `false` and the brief's base.
@@ -56,12 +56,12 @@ When the brief's timebox runs out, or your inbox says "timebox reached, report w
 ## Verify commands
 
 ```sh
-sous task show "$SOUS_TASK_ID" | jq '.brief.verify[]'   # run each one as written
+sous task show "$SOUS_TASK_ID" --full | jq '.brief.verify[]'   # run each one as written
 git log --oneline "origin/<base>..HEAD"                  # exactly one commit: the check and the fix squashed
 <repro>                                                   # the repro command from step 4, passes at HEAD
 git diff --name-only "origin/<base>...HEAD"
 gh pr view <branch> --json url,state,isDraft,baseRefName,headRefOid
-sous task show "$SOUS_TASK_ID" | jq '{state, report}'
+sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'
 ```
 
 ## Known pitfalls
