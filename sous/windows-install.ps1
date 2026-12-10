@@ -62,10 +62,25 @@ Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Se
 # The task runs only in the owner's logon session; with no one logged on it starts at the next logon.
 Start-ScheduledTask -TaskName $taskName
 $up = $false
+$lastStatus = ""
 foreach ($i in 1..15) {
   Start-Sleep -Seconds 2
-  & "$bin\sous.exe" status *> $null
-  if ($LASTEXITCODE -eq 0) { $up = $true; break }
+  # While the engine starts, sous.exe status can be refused ("this route needs the operator key")
+  # and writes stderr, which "Stop" would turn into the end of the script; a failed poll means not up yet.
+  try {
+    $ErrorActionPreference = "Continue"
+    $lastStatus = (& "$bin\sous.exe" status 2>&1 | ForEach-Object { "$_" }) -join " "
+    $code = $LASTEXITCODE
+  } catch {
+    $lastStatus = "$_"
+    $code = 1
+  } finally {
+    $ErrorActionPreference = "Stop"
+  }
+  if ($code -eq 0) { $up = $true; break }
+}
+if (-not $up) {
+  [Console]::Error.WriteLine("sous.exe status failed 15 times in 30s after the task started; last answer: $lastStatus")
 }
 
 $published = "no"
