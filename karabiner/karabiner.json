@@ -1212,6 +1212,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "y" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -1362,6 +1363,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "u" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -1512,6 +1514,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "i" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -1662,6 +1665,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "o" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -1812,6 +1816,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "p" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -1962,6 +1967,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "open_bracket" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -2112,6 +2118,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "close_bracket" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -2262,6 +2269,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "backslash" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -2412,6 +2420,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "h" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -2562,6 +2571,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "j" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -2712,6 +2722,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "k" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -2862,6 +2873,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "l" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3012,6 +3024,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "quote" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3162,6 +3175,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "n" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3312,6 +3326,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "m" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3462,6 +3477,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "comma" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3612,6 +3628,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "period" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3762,6 +3779,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "slash" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -3912,6 +3930,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "spacebar" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4062,6 +4081,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "return_or_enter" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4212,6 +4232,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "6" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4362,6 +4383,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "7" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4512,6 +4534,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "8" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4662,6 +4685,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "9" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4812,6 +4836,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "0" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -4962,6 +4987,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "hyphen" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -5112,6 +5138,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "equal_sign" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -5262,6 +5289,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "delete_or_backspace" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -5412,6 +5440,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "left_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -5562,6 +5591,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "up_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -5712,6 +5742,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "down_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -5862,6 +5893,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "right_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -6012,6 +6044,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "page_up" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -6162,6 +6195,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "page_down" },
+                                "to": [{ "set_variable": { "name": "layer-s-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -7464,6 +7498,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "y" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -7614,6 +7649,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "u" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -7764,6 +7800,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "i" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -7914,6 +7951,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "o" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8064,6 +8102,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "p" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8214,6 +8253,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "open_bracket" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8364,6 +8404,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "close_bracket" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8514,6 +8555,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "backslash" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8664,6 +8706,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "h" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8814,6 +8857,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "j" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -8964,6 +9008,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "k" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -9114,6 +9159,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "l" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -9264,6 +9310,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "quote" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -9414,6 +9461,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "n" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -9564,6 +9612,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "m" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -9714,6 +9763,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "comma" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -9864,6 +9914,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "period" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10014,6 +10065,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "slash" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10164,6 +10216,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "spacebar" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10314,6 +10367,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "return_or_enter" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10464,6 +10518,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "6" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10614,6 +10669,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "7" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10764,6 +10820,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "8" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -10914,6 +10971,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "9" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11064,6 +11122,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "0" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11214,6 +11273,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "hyphen" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11364,6 +11424,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "equal_sign" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11514,6 +11575,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "delete_or_backspace" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11664,6 +11726,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "left_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11814,6 +11877,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "up_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -11964,6 +12028,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "down_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -12114,6 +12179,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "right_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -12264,6 +12330,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "page_up" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -12414,6 +12481,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "page_down" },
+                                "to": [{ "set_variable": { "name": "layer-d-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -13716,6 +13784,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "y" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -13866,6 +13935,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "u" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14016,6 +14086,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "i" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14166,6 +14237,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "o" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14316,6 +14388,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "p" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14466,6 +14539,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "open_bracket" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14616,6 +14690,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "close_bracket" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14766,6 +14841,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "backslash" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -14916,6 +14992,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "h" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15066,6 +15143,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "j" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15216,6 +15294,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "k" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15366,6 +15445,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "l" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15516,6 +15596,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "quote" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15666,6 +15747,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "n" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15816,6 +15898,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "m" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -15966,6 +16049,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "comma" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -16116,6 +16200,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "period" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -16266,6 +16351,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "slash" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -16416,6 +16502,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "spacebar" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -16566,6 +16653,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "return_or_enter" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -16716,6 +16804,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "6" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -16866,6 +16955,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "7" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17016,6 +17106,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "8" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17166,6 +17257,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "9" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17316,6 +17408,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "0" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17466,6 +17559,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "hyphen" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17616,6 +17710,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "equal_sign" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17766,6 +17861,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "delete_or_backspace" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -17916,6 +18012,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "left_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -18066,6 +18163,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "up_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -18216,6 +18314,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "down_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -18366,6 +18465,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "right_arrow" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -18516,6 +18616,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "page_up" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -18666,6 +18767,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "page_down" },
+                                "to": [{ "set_variable": { "name": "layer-f-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20010,6 +20112,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "q" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20160,6 +20263,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "w" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20310,6 +20414,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "e" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20460,6 +20565,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "r" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20610,6 +20716,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "t" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20760,6 +20867,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "s" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -20910,6 +21018,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "d" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21060,6 +21169,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "f" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21210,6 +21320,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "g" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21360,6 +21471,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "z" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21510,6 +21622,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "x" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21660,6 +21773,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "c" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21810,6 +21924,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "v" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -21960,6 +22075,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "b" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -22110,6 +22226,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "escape" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -22260,6 +22377,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "1" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -22410,6 +22528,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "2" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -22560,6 +22679,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "3" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -22710,6 +22830,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "4" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -22860,6 +22981,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "5" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -23010,6 +23132,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "tab" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -23160,6 +23283,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "caps_lock" },
+                                "to": [{ "set_variable": { "name": "layer-j-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25038,6 +25162,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "q" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25188,6 +25313,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "w" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25338,6 +25464,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "e" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25488,6 +25615,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "r" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25638,6 +25766,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "t" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25788,6 +25917,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "s" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -25938,6 +26068,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "d" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26088,6 +26219,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "f" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26238,6 +26370,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "g" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26388,6 +26521,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "z" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26538,6 +26672,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "x" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26688,6 +26823,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "c" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26838,6 +26974,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "v" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -26988,6 +27125,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "b" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -27138,6 +27276,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "escape" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -27288,6 +27427,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "1" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -27438,6 +27578,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "2" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -27588,6 +27729,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "3" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -27738,6 +27880,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "4" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -27888,6 +28031,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "5" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -28038,6 +28182,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "tab" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -28188,6 +28333,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "caps_lock" },
+                                "to": [{ "set_variable": { "name": "layer-k-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30066,6 +30212,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "q" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30216,6 +30363,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "w" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30366,6 +30514,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "e" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30516,6 +30665,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "r" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30666,6 +30816,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "t" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30816,6 +30967,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "s" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -30966,6 +31118,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "d" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -31116,6 +31269,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "f" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -31266,6 +31420,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "g" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -31416,6 +31571,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "z" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -31566,6 +31722,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "x" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -31716,6 +31873,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "c" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -31866,6 +32024,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "v" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32016,6 +32175,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "b" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32166,6 +32326,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "escape" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32316,6 +32477,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "1" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32466,6 +32628,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "2" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32616,6 +32779,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "3" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32766,6 +32930,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "4" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -32916,6 +33081,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "5" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -33066,6 +33232,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "tab" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
@@ -33216,6 +33383,7 @@
                                     }
                                 ],
                                 "from": { "key_code": "caps_lock" },
+                                "to": [{ "set_variable": { "name": "layer-l-start", "value": 1 } }],
                                 "to_after_key_up": [
                                     {
                                         "conditions": [
