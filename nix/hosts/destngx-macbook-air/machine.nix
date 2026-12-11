@@ -33,6 +33,7 @@
     "peco"
     "ripgrep"
     "sqlite"
+    "tectonic"
     "yq-go"
   ];
   homebrew = {
