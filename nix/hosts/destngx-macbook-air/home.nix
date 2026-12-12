@@ -31,5 +31,15 @@
     ../../modules/home/apps/k8s.nix
     ../../modules/home/apps/opentofu.nix
     ../../modules/home/apps/bt-battery-alert.nix
+    ../../modules/home/apps/codex-login-sync.nix
   ];
+
+  # The Air's Codex account is the gateway's fallback; the mac mini's is main and runs hourly.
+  codexLoginSync = {
+    enable = true;
+    slot = "fallback";
+    # Every 6 h, so a few hours awake are enough to run it; the copy on the gateway host stays
+    # valid about 2 days after the Air renews its token.
+    interval = 21600;
+  };
 }
