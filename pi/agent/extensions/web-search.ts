@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { readResponseStream } from "./lib/sse.ts";
 
 function getProviderBaseUrl(): string {
   try {
@@ -61,37 +62,30 @@ export default function (pi: any) {
           };
         }
 
-        const reader = response.body?.getReader();
-        if (!reader) {
+        if (!response.body) {
           return {
             content: [{ type: "text", text: "Error: No response stream received from gateway." }],
             isError: true,
           };
         }
 
-        const decoder = new TextDecoder();
-        let resultText = "";
+        // Event lines can span network chunks, so the parser keeps a partial
+        // line until the rest arrives and reports events it cannot read.
+        const { text, errors } = await readResponseStream(response.body);
+        if (!text && errors.length > 0) {
+          return {
+            content: [{ type: "text", text: `Web search stream failed:\n${errors.join("\n")}` }],
+            isError: true,
+          };
+        }
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          for (const line of chunk.split("\n")) {
-            if (line.startsWith("data: ")) {
-              const raw = line.slice(6).trim();
-              if (!raw || raw === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(raw);
-                if (parsed.type === "response.output_text.delta" && parsed.delta) {
-                  resultText += parsed.delta;
-                }
-              } catch {}
-            }
-          }
+        let resultText = text || "No search results returned.";
+        if (errors.length > 0) {
+          resultText += `\n\n[web_search warning: ${errors.length} stream event(s) could not be read, so the text above may be incomplete]\n${errors.join("\n")}`;
         }
 
         return {
-          content: [{ type: "text", text: resultText || "No search results returned." }],
+          content: [{ type: "text", text: resultText }],
         };
       } catch (err: any) {
         return {
