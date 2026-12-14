@@ -32,7 +32,8 @@ let
 in
 {
   # These are the folders in System Settings > Spotlight > Search Privacy. macOS has no command
-  # for that list, so edit the plist behind it and restart mds to load it. Missing folders are
+  # for that list, so edit the plist behind it and restart mds to load it. SIP blocks
+  # `launchctl kickstart` on mds, so kill it and let launchd start it again. Missing folders are
   # skipped and picked up by a later switch. Writing the plist needs Full Disk Access for the
   # terminal that runs the switch; without it, warn and leave the switch alone.
   system.activationScripts.postActivation.text = ''
@@ -52,7 +53,7 @@ in
         fi
       done
       if [ "$spotlightChanged" = 1 ]; then
-        launchctl kickstart -k system/com.apple.metadata.mds || true
+        /usr/bin/killall mds || echo >&2 "warning: could not restart mds; Spotlight picks up the exclusions after a reboot"
       fi
     fi
   '';

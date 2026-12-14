@@ -10,6 +10,8 @@ claude/skills/synced
 claude/skills/.trash
 claude/projects
 claude/daemon
+claude/daemon.status.json
+claude/daemon.lock
 claude/daemon.log
 claude/jobs
 claude/paste-cache
