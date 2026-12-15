@@ -51,7 +51,9 @@ hard_limits = ["~/.kube", "~/.aws", "~/.ssh", "~/.claude", "{claude_config}", "~
 # Patterns, relative to the projects folder, for what no session writes in any
 # project. **/NAME also protects every NAME folder found at launch. The
 # owner's global skills (dotfiles/agents) run unsandboxed in the mates'
-# sessions, and dotfiles/claude is Claude's own config. A project's
+# sessions, and dotfiles/claude is Claude's own config: only the butler
+# profile may write there, and only the paths its owner-approved brief
+# names. A project's
 # STRATEGY.md changes only with the owner's approval, through the strategy
 # profile.
 protect = ["**/.claude", "dotfiles/agents", "dotfiles/claude", "**/STRATEGY.md"]
@@ -385,11 +387,11 @@ lookup = "medium"
 reviewer = "high"
 
 [profiles.butler]
-why = "maintaining sous itself and the Claude config it runs under: the .claude folders and git hooks of the task's own worktree, which every other profile leaves alone"
+why = "maintaining sous itself and the Claude config it runs under: the .claude folders and git hooks of the task's own worktree, and in dotfiles/claude only the paths its owner-approved brief names; every other profile leaves them alone"
 runtime = "seatbelt"
 domains = ["*"]
 web_search = true
-unprotect = ["**/.claude", "**/.husky", "**/.githooks"]
+unprotect = ["**/.claude", "**/.husky", "**/.githooks", "dotfiles/claude"]
 [profiles.butler.models]
 ship-worker = "opus"
 lookup = "sonnet"
