@@ -134,7 +134,9 @@ changing the script.
      `in_use=<pid> cwd=<dir> command=<command>`. Stop a process only if your own runs started it from this
      worktree's path (a dev server, a test engine). Then rerun cleanup. Never stop the user's processes or
      anything running from the primary checkout. If the worktree has uncommitted changes, or a process is not
-     yours, report it. Never force-remove the worktree or use `git branch -D`.
+     yours, report it. Never force-remove the worktree or use `git branch -D`. For a sous task, the machine
+     mate later asks sous to force it out with `sous run pr-manage action=remove-local branch=<branch>`, which
+     runs only when git shows all the branch's work on its base (D-forced-cleanup-on-base).
    - Exit 6 from the pull means `--ff-only` failed. Report it. Never merge or rebase the primary checkout.
    - Exit 1 with `git fetch origin failed` or `checking origin/<branch> failed` means git could not reach origin.
      The script sets SSH timeouts, so a stalled connection fails within about a minute instead of hanging. Rerun

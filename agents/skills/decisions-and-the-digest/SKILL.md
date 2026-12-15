@@ -32,6 +32,7 @@ When `catch_up` is `true` (the `reason` is `first`, `away`, `gap` for 2 hours or
 
 - The engine parks a merge that the merge rules hold for the owner, such as a merge into `main`, and the task goes to `waiting`.
 - A worker reports `blocked` on a question that belongs to the owner: a scope change, an open product choice, or anything irreversible.
+- Not a decision: a worker of an owner-approved task that the guard floor blocked on a `.claude` or git hooks path its brief covers. Sous gives such a brief the butler profile when it is added, or starts a butler helper for the worker, with no new Approve (D-auto-butler). Never ask the owner to approve one, and never hand off a separate butler task for it. Only a request sous refused (a path outside the brief, a brief the owner did not approve, an irreversible action) reaches you, as a question.
 - A report lists items under `## Decisions for the owner`.
 - A worker that ended its turns without a report gets one reminder, and then the engine opens one decision.
 - A held decision comes back. When the date of a `later` passes, the engine puts a `decision` event in your inbox. Ask again, and say it came back from "later".
@@ -80,6 +81,7 @@ At 07:00, or when the owner first writes after quiet hours, send the digest. Run
 - **Open decisions.** Urgent first, then the oldest, with the aged ones marked. Each one still goes out as its own message, in the shape from step 4, after the summary.
 - **Automatic decisions.** Workers on `auto` profiles decide within their brief and record each choice as a `decision:` note. List each one with its reason and how to reverse it, from `sous task show <id> --full | jq '.notes[] | select(.text | startswith("decision:"))'`.
 - **Held for later.** Each decision held with `later`, with its date.
+- **Butler helpers.** Each butler helper sous started with no new Approve (`butler_starts`), with its parent task and the paths it wrote. They need no answer; list every one so the owner sees it (D-auto-butler).
 - **What landed.** Tasks in `landed`, with the branch and PR.
 - **What failed or stalled.** Tasks in `failed`, `stale` or `partial`, with what is kept and what is left.
 - **Skipped setups.** Each worker that reported a skipped `.gwf/setup`, with the command to run from that worktree, `gwf trust`.

@@ -288,7 +288,7 @@ roles = ["ship-worker", "reviewer", "lookup"]
 states = ["starting", "running", "stale", "reviewing"]
 
 [capabilities.pr-manage]
-why = "read and manage the PRs of sous tasks, through an action argument. view, diff, checks, list, runs and run-view read GitHub, each one fixed gh command in the repo of the sous task named with task=ID, and change nothing; they are how the machine mate reads GitHub, since its session holds no gh. create opens a PR from a task's branch (it must be on origin, with no open PR) against that task's base, with a title and optional body. edit changes the title or body of a task's open PR, or adds a comment. rerun reruns the failed jobs of a finished workflow run whose branch is a sous task's branch (gh run rerun RUN --failed, 3 per branch per hour). delete-branch deletes a finished sous task's branch on origin once every commit on it is on the task's base (git cherry shows no '+'), never a trunk, base, default or protected branch or one no sous task owns, with a lease on the checked commit. close closes a PR with one fixed comment, and only when it is stored on a cancelled sous task; or, for a PR no task stores, when the owner's OK for that number is recorded (sous pr-ok N --words ...; 24 hours, one use). Every action refuses unless the PR is in the repo of that task's origin, from that task's own branch, and still open"
+why = "read and manage the PRs of sous tasks, through an action argument. view, diff, checks, list, runs and run-view read GitHub, each one fixed gh command in the repo of the sous task named with task=ID, and change nothing; they are how the machine mate reads GitHub, since its session holds no gh. create opens a PR from a task's branch (it must be on origin, with no open PR) against that task's base, with a title and optional body. edit changes the title or body of a task's open PR, or adds a comment. rerun reruns the failed jobs of a finished workflow run whose branch is a sous task's branch (gh run rerun RUN --failed, 3 per branch per hour). delete-branch deletes a finished sous task's branch on origin once every commit on it is on the task's base (git cherry shows no '+'), never a trunk, base, default or protected branch or one no sous task owns, with a lease on the checked commit. remove-local removes a finished sous task's worktree and local branch, forced, once every commit on it is on the task's base (git cherry shows no '+', no merge commit) and the worktree holds no uncommitted work, never a trunk, base or default branch or one no sous task owns, deleting the branch at the checked commit. close closes a PR with one fixed comment, and only when it is stored on a cancelled sous task; or, for a PR no task stores, when the owner's OK for that number is recorded (sous pr-ok N --words ...; 24 hours, one use). Every action refuses unless the PR is in the repo of that task's origin, from that task's own branch, and still open"
 decision = "D73"
 builtin = "pr-manage"
 timeout = "60s"
@@ -432,7 +432,11 @@ reviewer = "high"
 # The Bash entries past sous: the self-update's steps that are not sous
 # commands (D97; the pull fetches and fast-forwards rather than running git
 # pull, which pull.rebase can break), and the fetch for a worker, which has no
-# git credential (D-fetch-by-machine-mate; no -C, no -c, no other remote).
+# git credential (D-fetch-by-machine-mate; no -C, no -c, no other remote),
+# and the cleanup of a finished task's worktree and branch with gwf rm (D69),
+# which never forces: a forced removal is pr-manage action=remove-local,
+# which the engine runs only when git shows all the work is on the base
+# (D-forced-cleanup-on-base).
 
 [helper]
 why = "the machine mate: it supervises this Mac's workers, cleans up after finished tasks, fetches for workers and runs the self-update"
@@ -444,5 +448,6 @@ tools = [
   "Bash(pnpm install --frozen-lockfile)", "Bash(pnpx nx run sous:install)", "Bash(pnpx nx run sous:load-agent)",
   "Bash(pnpx nx run herdr-glance:load-agent)",
   "Bash(git fetch origin)",
+  "Bash(gwf rm -y -D *)",
 ]
 capabilities = ["pr-manage", "land"]
