@@ -1,0 +1,8 @@
+{
+  "phrases": [
+    "\\b(draft|write) the brief\\b",
+    "\\bmake a task to\\b",
+    "\\bsend this to a worker\\b",
+    "\\boutside the write paths\\b"
+  ]
+}

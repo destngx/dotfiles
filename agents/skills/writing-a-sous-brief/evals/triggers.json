@@ -1,0 +1,54 @@
+{
+  "fire": [
+    {
+      "name": "draft-the-brief",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "draft the brief for adding a retry to the quote fetcher"
+    },
+    {
+      "name": "make-a-task",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "make a task to fix the stale quotes in market-data-server"
+    },
+    {
+      "name": "send-to-worker",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "send this to a worker: rename the digest command"
+    },
+    {
+      "name": "sous-change-plus-runbook",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "write the brief for the new sous wake flag, and update the runbook in dotfiles too"
+    },
+    {
+      "name": "reviewer-flag-outside",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "the reviewer flagged sous/config.toml as outside the write paths of t-20261215-fywtx8"
+    }
+  ],
+  "no_fire": [
+    {
+      "name": "stale-worker",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "t-20261103-4k7q2m has been stale for 20 minutes"
+    },
+    {
+      "name": "my-call",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "what needs my call?"
+    },
+    {
+      "name": "open-site",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "let workers reach status.example.com"
+    },
+    {
+      "name": "design-brief",
+      "prompt": "write a design brief for the landing page"
+    },
+    {
+      "name": "task-list-ui",
+      "prompt": "add a task list component to herdr-glance"
+    }
+  ]
+}
