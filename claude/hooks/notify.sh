@@ -91,6 +91,12 @@ case "$EVENT" in
     ;;
 
   Stop)
+    # The sous mate ends quiet turns with exactly this line; skip their alert.
+    LAST="$(jq -r '.last_assistant_message // ""' <<< "$INPUT")"
+    LAST="${LAST#"${LAST%%[![:space:]]*}"}"
+    LAST="${LAST%"${LAST##*[![:space:]]}"}"
+    [ "$LAST" = "Nothing new. All quiet." ] && exit 0
+
     TITLE="Claude Code"
     SUBTITLE="Completed · $PROJECT"
     SOUND="Glass"
