@@ -1,0 +1,50 @@
+{
+  "fire": [
+    {
+      "name": "let-workers-reach",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "let workers reach status.example.com"
+    },
+    {
+      "name": "add-status-site",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "add a status site to the allow list so the monitors can check it"
+    },
+    {
+      "name": "pi-run-jq",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "pi should run jq without asking"
+    },
+    {
+      "name": "worker-site-blocked",
+      "context": "You are a sous machine mate on ezmacmini.",
+      "prompt": "the worker on t-20261214-9q2kfa says curl to registry.example.com is blocked by the sandbox"
+    },
+    {
+      "name": "brief-for-new-grant",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "write the brief to open docs.example.com for every worker"
+    }
+  ],
+  "no_fire": [
+    {
+      "name": "profile-model",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "switch the code profile to a cheaper model with lower effort"
+    },
+    {
+      "name": "site-403",
+      "context": "You are the sous worker for this task. SOUS_TASK_ID and SOUS_TASK_TOKEN are set.",
+      "prompt": "WebFetch on example.com came back 403, the site refuses automated clients"
+    },
+    {
+      "name": "stale-worker",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "t-20261103-4k7q2m has been stale for 20 minutes"
+    },
+    {
+      "name": "cors-allow-list",
+      "prompt": "add the new frontend origin to the API's CORS allow list"
+    }
+  ]
+}
