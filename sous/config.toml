@@ -391,7 +391,7 @@ why = "maintaining sous itself and the Claude config it runs under: the .claude 
 runtime = "seatbelt"
 domains = ["*"]
 web_search = true
-unprotect = ["**/.claude", "**/.husky", "**/.githooks", "dotfiles/claude"]
+unprotect = ["**/.claude", "**/.husky", "**/.githooks", "dotfiles/claude", "dotfiles/agents"]
 [profiles.butler.models]
 ship-worker = "opus"
 lookup = "sonnet"
