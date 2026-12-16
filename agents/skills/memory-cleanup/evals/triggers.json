@@ -1,0 +1,42 @@
+{
+  "fire": [
+    {
+      "name": "routine-cleanup",
+      "context": "You are the sous memory routine worker on ezmacmini.",
+      "prompt": "tonight's plan asks for the memory cleanup proposal"
+    },
+    {
+      "name": "every-machine",
+      "prompt": "clean up the memory on every machine"
+    },
+    {
+      "name": "optimize-memory",
+      "prompt": "optimize the memory, it has too many duplicates"
+    },
+    {
+      "name": "combine-reports",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "combine the memory cleanup reports from the Air and the mini"
+    }
+  ],
+  "no_fire": [
+    {
+      "name": "save-one-memory",
+      "prompt": "remember that I prefer pnpm over npm"
+    },
+    {
+      "name": "restore-commit",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "restore memory commit 3f2a91c"
+    },
+    {
+      "name": "clean-worktrees",
+      "prompt": "clean up the old git worktrees"
+    },
+    {
+      "name": "my-call",
+      "context": "You are the sous mate on ezmacmini.",
+      "prompt": "what needs my call?"
+    }
+  ]
+}

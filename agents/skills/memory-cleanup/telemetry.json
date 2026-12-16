@@ -1,0 +1,8 @@
+{
+  "phrases": [
+    "\\bclean ?up (the )?memor(y|ies)\\b",
+    "\\bmemory clean ?up\\b",
+    "\\boptimi[sz]e (the )?memor(y|ies)\\b"
+  ],
+  "manual": []
+}
