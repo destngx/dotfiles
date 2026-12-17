@@ -50,6 +50,8 @@ Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" 
    ```
 
    Use `ready` when you found the cause, or showed that the alert was noise. Use `partial` when the timebox ran out or the cause is still open. Use `blocked` when you could not read what you needed, such as another user's process.
+
+   **Attach the files the task made.** When the investigation produced a file the owner will want to open, such as a PDF, a CSV of readings, a graph image or an archive of logs, check that `sous task report --help` lists `--file`. If it does, add `--file <path>` to the command above, once per file. Sous keeps a copy and the sous app shows the owner a download link. Name each attached file in `## Evidence` with what it holds, so the reader knows which download to open. Never attach a secret, such as a `.env`, a key, a token or a credentials file, and never a file over the size cap: when sous refuses a file as too large, leave it out and give its full path in the report text. If `--help` does not list `--file`, give each file's full path in the report text instead.
 9. **Stop.** Do not start the fix or create a task.
 
 ### Timebox

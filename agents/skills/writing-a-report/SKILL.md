@@ -38,6 +38,8 @@ When the brief's shape is `ship` and it asks for the report as a file in a repo,
    ```
 
    Use `--status ready` when the report answers the question, `partial` when the timebox ran out or part of the question is open, and `blocked` when you could not get the access or inputs you need. Every task gets a report, even an empty one.
+
+   **Attach the files the task made.** When the task produced a file the owner will want to open, such as a PDF, a CSV, an image or an archive, check that `sous task report --help` lists `--file`. If it does, add `--file <path>` to the command above, once per file. Sous keeps a copy and the sous app shows the owner a download link. Name each attached file in the report text, in `## Answer` or `## Evidence`, with what it holds, so the reader knows which download to open. Never attach a secret, such as a `.env`, a key, a token or a credentials file, and never a file over the size cap: when sous refuses a file as too large, leave it out and give its full path in the report text. If `--help` does not list `--file`, give each file's full path in the report text instead.
 8. **Stop.** Do not start the fix, open a PR, or create a task. The first mate turns a recommendation into a new task when the owner approves it.
 
 ### Timebox
