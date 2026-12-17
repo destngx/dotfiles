@@ -2,8 +2,8 @@
   "fire": [
     {
       "name": "routine-cleanup",
-      "context": "You are the sous memory routine worker on ezmacmini.",
-      "prompt": "tonight's plan asks for the memory cleanup proposal"
+      "context": "You are the machine mate on ezmacmini. Its memory routine just reported, and MEMORY.md is over 150 lines.",
+      "prompt": "the routine's rechecks are done, run tonight's memory cleanup proposal"
     },
     {
       "name": "every-machine",
