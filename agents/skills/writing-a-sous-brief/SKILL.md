@@ -5,7 +5,7 @@ description: Draft a sous brief that a worker can finish and a reviewer can pass
 
 # writing-a-sous-brief
 
-A brief is the only thing a worker and its reviewer know about the task. A gap in it costs a whole run. On 2026-12-15 five briefs went wrong in five ways: commits stranded on the mini, a review that looped, a file left outside the write paths, a reviewer's flag raised three times, and two branches in one brief. Each rule below comes from one of them.
+A brief is the only thing a worker and its reviewer know about the task. A gap in it costs a whole run. On 2026-12-15 five briefs went wrong in five ways: commits stranded on the mini, a review that looped, a file left outside the write paths, a reviewer's flag raised three times, and two branches in one brief. Rules 1 to 5 each come from one of them.
 
 Read this before every `sous draft save` or `sous handoff`, and check the draft against the list at the end.
 
@@ -50,6 +50,14 @@ A brief names one `--branch` and lands as one PR. Work on two branches is two br
 
 The first run of t-20261215-k9yvd7 put two branches in one brief.
 
+## 6. One commit on the base, even for a staged lab
+
+A done check never asks for more than one commit on the base. Sous refuses a ready report when the branch holds more than one.
+
+A lab or demo branch that needs several pushes, one workflow run per stage, tells the stages apart by the pushed run of each stage, not by commits left on the branch. The report lists each stage's run with its commit. The final ready report is on the one squashed commit. When the stage commits must stay, the brief says the task ends as partial.
+
+t-20261218-e36v22, the Semgrep lab, asked for "three commits, one per stage", so the worker could only report partial and the owner had to decide.
+
 ## Before you show the draft
 
 - [ ] One repo. No `--allow-write` of a second repo whose change goes to GitHub; that change has its own draft in the same Approve.
@@ -57,3 +65,4 @@ The first run of t-20261215-k9yvd7 put two branches in one brief.
 - [ ] Every done check and `--verify` runs in the worker's sandbox at its head, with no `origin/main` state, merged PR, deploy or `gh`.
 - [ ] Carried commits: the done list has the `git log` and `git diff` checks above, and `--write` holds every path from `git show --stat`.
 - [ ] `--write` includes `docs/<app>/` when documented behaviour changes.
+- [ ] No done check asks for more than one commit on the base. A staged lab lists each stage's pushed run and commit in the report, and ends on one squashed commit or says it ends as partial.
