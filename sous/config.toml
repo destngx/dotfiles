@@ -26,6 +26,17 @@ per_project = 5
 [land.on]
 "github.com/destngx/monorepo" = "destnguyxns-macbook-air"
 
+# Outside apps (D-outside-sources): an app that is not part of sous and may
+# call the engine of the Macs it names, for the actions it lists. None is built
+# in. Its one action, request (sous request --source NAME), reaches the leading
+# sous mate as the app's words, never the owner's; the sous mate drafts a brief
+# and only the owner's Approve starts the work. The engine makes the app's key
+# at each start, in sources/NAME.key under its state folder.
+[sources.interview-coach]
+why = "the interview coach (apps/interview-coach) asks the sous mate for practice-lab code changes in repos the mini holds"
+machines = ["destnguyxns-macbook-air"]
+may = ["request"]
+
 # The sous mate's and intake's models and effort; a worker's and a reviewer's are
 # its profile's, and the machine mate's is [helper]'s, below.
 [models]
