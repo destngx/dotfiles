@@ -10,6 +10,7 @@
     ../../modules/home/apps/pngpaste.nix
     ../../modules/home/apps/herdr.nix
     ../../modules/home/apps/mise.nix
+    ../../modules/home/apps/go.nix
     ../../modules/home/apps/git.nix
     ../../modules/home/apps/zsh.nix
     ../../modules/home/apps/homebrew.nix
