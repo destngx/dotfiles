@@ -50,13 +50,13 @@ A brief names one `--branch` and lands as one PR. Work on two branches is two br
 
 The first run of t-20261215-k9yvd7 put two branches in one brief.
 
-## 6. One commit on the base, even for a staged lab
+## 6. One commit on the base, unless the requirement names more
 
-A done check never asks for more than one commit on the base. Sous refuses a ready report when the branch holds more than one.
+A branch lands as one commit on the base by default, and its done check asks for exactly one. Sous refuses a ready report when the branch holds more than the brief allows.
 
-A lab or demo branch that needs several pushes, one workflow run per stage, tells the stages apart by the pushed run of each stage, not by commits left on the branch. The report lists each stage's run with its commit. The final ready report is on the one squashed commit. When the stage commits must stay, the brief says the task ends as partial.
+When the owner's requirement asks for several commits, such as a staged lab with one commit and one pushed run per stage, the brief names the count with `sous draft save --commits N`. Its done check asks for exactly N: `git log --oneline origin/main..HEAD` shows N commits. The report lists each stage's commit and its run. Never end such a task as partial for its commit count.
 
-t-20261218-e36v22, the Semgrep lab, asked for "three commits, one per stage", so the worker could only report partial and the owner had to decide.
+t-20261218-e36v22, the Semgrep lab, asked for "three commits, one per stage". Its brief allowed only one, so the worker could only report partial and the owner had to decide.
 
 ## Before you show the draft
 
@@ -65,4 +65,4 @@ t-20261218-e36v22, the Semgrep lab, asked for "three commits, one per stage", so
 - [ ] Every done check and `--verify` runs in the worker's sandbox at its head, with no `origin/main` state, merged PR, deploy or `gh`.
 - [ ] Carried commits: the done list has the `git log` and `git diff` checks above, and `--write` holds every path from `git show --stat`.
 - [ ] `--write` includes `docs/<app>/` when documented behaviour changes.
-- [ ] No done check asks for more than one commit on the base. A staged lab lists each stage's pushed run and commit in the report, and ends on one squashed commit or says it ends as partial.
+- [ ] One commit on the base by default. When the owner's requirement asks for N commits, the brief has `--commits N` and a done check for exactly N commits.
