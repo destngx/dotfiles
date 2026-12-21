@@ -42,6 +42,7 @@ Use it at the end of the `feature` and `bug-fix` runbooks, at the end of a ship 
    - `## Why` gives the problem and the approach in one to three sentences.
    - `## What changed` has one to three bullets.
    - `## Scope` says what the PR covers and what it leaves out.
+   - `## Apply order` appears only when the change spans several apply or deploy units (stacks, manifests or apps, services, migrations, IAM or secrets) and one needs another applied first. Number the units, dependencies first, each with why it goes there, such as `1. the IAM stack: grants the permission the network stack's apply uses`. Put the same list in the report summary. A single-unit change has no such section.
    - `## Verification` names each command run and its result.
 
    Read the PR back with `gh pr view <branch> --json url,state,isDraft,baseRefName,headRefOid` and check that it is open, not a draft, on the right base, and that its head is your SHA. When step 3 or 4 rewrote a branch that is already on the remote, the PR head stays the old SHA until the machine mate's lease push after step 9, so check here only that the PR is open, ready and on the right base.

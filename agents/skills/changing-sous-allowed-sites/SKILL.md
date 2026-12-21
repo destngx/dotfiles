@@ -13,7 +13,7 @@ Read this before you write or take such a brief.
 
 | What | Repo and file | Where it changes | What happens after |
 |---|---|---|---|
-| Sites the workers on every Mac reach | dotfiles `sous/config.toml`, a `[grants.NAME]` table with `domains = [...]` | the Air: a branch from `origin/main`, a PR, a merge | the owner runs `bin/nix-rebuild <host dir> switch` on each Mac; the next session launched there has the site |
+| Sites the workers on every Mac reach | dotfiles `sous/config.toml`, a `[grants.NAME]` table with `domains = [...]` | the Air with base `main` (writing-a-sous-brief rule 1), a PR, a merge | the owner runs `bin/nix-rebuild <host dir> switch` on each Mac; the next session launched there has the site |
 | Sites that only the mini's workers reach ("Mini only", such as `[grants.status-hosts]`, the news and status sites) | dotfiles `sous/config.toml` on the mini, inside its private local commit `feat: <mini host> nix host` | only on the mini, never pushed | the owner runs `bin/nix-rebuild <host dir> switch` on the mini |
 | Sites the Lenovo's workers reach | dotfiles `sous/config.windows.toml`, in its own `[grants.NAME]` tables. The copy on GitHub has placeholder machine names; only the mini has the real ones | the Air for the grant line, in the same PR as the shared Mac grant | the owner runs `bin/sous-windows-push` on the mini. It copies the file to the Lenovo and restarts the engine there |
 | Bash commands Claude and pi run as read-only | the monorepo, `apps/sous/internal/confine/readonly.go`, the `ReadOnlyCommands` table. pi's guard reads it, and Claude workers and reviewers read it through the `sous hook bash-guard` PreToolUse hook | a sous ship task on the monorepo, through the Mac that `[land.on]` names for it | the owner installs the new sous build (`nx run sous:load-agent`) on each Mac |
@@ -34,7 +34,7 @@ On each Mac, `~/.config/sous/config.toml` is a symlink into the nix store. Home-
 
 ### Shared or mini-only
 
-- **Shared** grants are on GitHub. Change them on the Air in a dotfiles worktree branched from `origin/main`, with one commit, a PR and a merge.
+- **Shared** grants are on GitHub. Change them on the Air in a dotfiles worktree with base `main` (writing-a-sous-brief rule 1), with one commit, a PR and a merge.
 - **Mini-only** grants say "Mini only" in their `why`, such as `[grants.status-hosts]`. They exist only in the mini's private local commit `feat: <mini host> nix host`. A mini task folds the new line into that commit (a fixup squashed onto it) and never pushes. Never use `[land.on]` to send a mini dotfiles task to the Air: landing it there would publish that commit.
 - When the request doesn't say which kind a new site is, ask the owner. A site that workers on every Mac need is shared. A site for the mini's own monitors is mini-only.
 
@@ -47,7 +47,7 @@ The engine reads `config.toml` again at every session launch. That covers the gr
 1. **Name the kind of change.** Is it a site (network) or a command (read-only Bash)? For a site, check that the sandbox really blocked it and not the site itself (see Known pitfalls). Claude and pi sessions reach the same list, so the same grant fixes both.
 2. **Pick the repo, file and Mac** from the table above. For a site, ask the owner "shared or mini only?" unless it is already clear.
 3. **Write the brief for that repo:**
-   - Shared site: repo dotfiles on the Air, branched from `origin/main`. It may write only `sous/config.toml`, and `sous/config.windows.toml` when the Lenovo needs the site too. Name the grant and the host. It is config only, so no build or tests.
+   - Shared site: repo dotfiles on the Air with base `main`, as writing-a-sous-brief rule 1 requires. It may write only `sous/config.toml`, and `sous/config.windows.toml` when the Lenovo needs the site too. Name the grant and the host. It is config only, so no build or tests.
    - Mini-only site: repo dotfiles on the mini. Fold the line into the private host commit. No push, no PR, no `[land.on]` route.
    - Read-only command: repo monorepo. It may write `apps/sous` and `docs/sous`. Verify with `pnpm nx run sous:test`.
 4. **After it lands, give the owner the switch.** The worker never runs it. Send it as a command card: `bin/nix-rebuild <host dir> switch`, run in the dotfiles checkout of each Mac that needs it (every Mac for a shared grant, only the mini for a mini-only one). For the Lenovo, also send `bin/sous-windows-push`, run on the mini. For a command change, send the sous reinstall instead.

@@ -26,7 +26,7 @@ When the brief's shape is `ship` and it asks for the report as a file in a repo,
    - `## Answer` gives the answer in one to three sentences.
    - `## Findings` lists each finding with its source: a `file:line`, a commit, a PR, a page, or a command.
    - `## Evidence` holds the exact commands you ran and the parts of their output that matter.
-   - `## Recommendation` names the change you would make, if any, as a draft brief: the goal, the repo, the done condition and the verify commands. For a choice between options, add a table of options and their costs.
+   - `## Recommendation` names the change you would make, if any, as a draft brief: the goal, the repo, the done condition and the verify commands. For a choice between options, add a table of options and their costs. When the change spans several apply or deploy units and one needs another applied first, the draft brief names the `Apply order`, dependencies first.
    - `## Decisions for the owner` lists each open question with what it is, why it matters now, the real options and your recommendation with a one-line reason. When there are none, write `None.`
    - `## Unknowns` lists what you could not check and how that could change the answer.
 7. **File the report.**

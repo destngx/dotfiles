@@ -14,7 +14,7 @@ Read this before every `sous draft save` or `sous handoff`, and check the draft 
 Never `--allow-write` a second repo whose change goes to GitHub. A hand-over carries only the task's own branch, so a commit in a second repo stays on the Mac that made it. t-20261215-ipatjc and t-20261215-dih6kn could also write dotfiles, and their dotfiles commits stayed on the mini.
 
 - A sous change that also needs dotfiles text bound for GitHub (an `agents/skills` runbook, the shared `sous/config.toml`) is two drafts, shown to the owner in one Approve.
-- The dotfiles draft runs on the Air (`--machine destnguyxns-macbook-air`) on a branch from `origin/main`.
+- Hard rule: a dotfiles draft bound for GitHub always carries `--machine destnguyxns-macbook-air`, with base `main`. Sous makes the worktree at the base string as written. On the mini, base `main` is the local main with the private host commit, so the branch would carry that commit, and `--base origin/main` breaks the Behind count, landing and the brief text. t-20261221-ngyr72 went to the mini without the flag and started from the private commit.
 - Work in dotfiles on the mini only for the mini's private host commit, which is never pushed.
 - changing-sous-allowed-sites routes allowed sites and read-only commands the same way.
 
@@ -58,11 +58,19 @@ When the owner's requirement asks for several commits, such as a staged lab with
 
 t-20261218-e36v22, the Semgrep lab, asked for "three commits, one per stage". Its brief allowed only one, so the worker could only report partial and the owner had to decide.
 
+## 7. Name the apply order when units depend on each other
+
+A change can span several apply or deploy units: OpenTofu stacks, Kubernetes manifests or ArgoCD apps, services, migrations, IAM or secrets and what uses them. When one unit's apply needs another's, such as an IAM permission another stack's apply uses, a done check asks for an `Apply order` list in the PR description and the report: numbered, dependencies first, each with why it goes there. Name the order in the check when you know it; otherwise the check asks the worker to find it. A single-unit change adds nothing.
+
+ops-infras PR 265 (t-20261218-q86uzi) changed an IAM stack and a network stack whose apply needs the new permissions. Nothing named the order, and the owner worked it out while applying.
+
 ## Before you show the draft
 
 - [ ] One repo. No `--allow-write` of a second repo whose change goes to GitHub; that change has its own draft in the same Approve.
+- [ ] A dotfiles draft bound for GitHub carries `--machine destnguyxns-macbook-air` and base `main`.
 - [ ] One `--branch` and one PR.
 - [ ] Every done check and `--verify` runs in the worker's sandbox at its head, with no `origin/main` state, merged PR, deploy or `gh`.
 - [ ] Carried commits: the done list has the `git log` and `git diff` checks above, and `--write` holds every path from `git show --stat`.
 - [ ] `--write` includes `docs/<app>/` when documented behaviour changes.
 - [ ] One commit on the base by default. When the owner's requirement asks for N commits, the brief has `--commits N` and a done check for exactly N commits.
+- [ ] A change across apply or deploy units that depend on each other has a done check for the `Apply order` list, with the order or a request to find it.
