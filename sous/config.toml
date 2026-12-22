@@ -462,5 +462,41 @@ tools = [
   "Bash(pnpx nx run herdr-glance:load-agent)",
   "Bash(git fetch origin)",
   "Bash(gwf rm -y -D *)",
+  "Bash(ez2-dev-tunnel)",
 ]
 capabilities = ["pr-manage", "land"]
+
+[app]
+face_id = false
+layout_at = "06:00"
+
+[scope_limits]
+tools                = ["Bash", "Read", "Glob", "Grep"]
+models               = ["haiku", "sonnet", "opus"]
+efforts              = ["low", "medium", "high"]
+max_idle_minutes     = 60
+max_timebox_minutes  = 30
+max_workers_per_task = 5
+max_workers_at_once  = 2
+job_files            = ["handover"]
+
+[plugins.money]
+machine = "destnguyxns-macbook-air"
+url = "http://127.0.0.1:9090"
+key_file = "~/Library/Application Support/wealth-management/service.key"
+
+[plugins.health]
+machine = "destnguyxns-macbook-air"
+url = "http://127.0.0.1:9191"
+key_file = "~/Library/Application Support/health-watcher/service.key"
+
+[plugins.coach]
+machine = "destnguyxns-macbook-air"
+url = "http://127.0.0.1:9595"
+key_file = "~/Library/Application Support/interview-coach/service.key"
+
+[plugins.handover]
+machine = "destnguyxns-macbook-air"
+url = "http://127.0.0.1:8765"
+key_file = "~/Library/Application Support/handover-intake/service.key"
+jobs_dir = "~/projects"

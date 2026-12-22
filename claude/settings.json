@@ -27,7 +27,11 @@
       "Read(**/*.key)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
-      "Read(**/secrets/**)"
+      "Read(**/secrets/**)",
+      "Read(~/Library/Application Support/wealth-management/**)",
+      "Read(~/Library/Application Support/health-watcher/**)",
+      "Read(~/Library/Application Support/interview-coach/**)",
+      "Read(~/Library/Application Support/handover-intake/**)"
     ],
     "additionalDirectories": [
       "~/projects"
