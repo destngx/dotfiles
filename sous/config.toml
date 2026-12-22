@@ -449,7 +449,9 @@ reviewer = "high"
 # and the cleanup of a finished task's worktree and branch with gwf rm (D69),
 # which never forces: a forced removal is pr-manage action=remove-local,
 # which the engine runs only when git shows all the work is on the base
-# (D-forced-cleanup-on-base).
+# (D-forced-cleanup-on-base). The lenovo-deploy entries deploy or restart one
+# app on the Windows machine (docs/lenovo-deploy.md). /ABS/PATH is a
+# placeholder the mini's local commit fills in, so on the Air they match nothing.
 
 [helper]
 why = "the machine mate: it supervises this Mac's workers, cleans up after finished tasks, fetches for workers and runs the self-update"
@@ -463,6 +465,11 @@ tools = [
   "Bash(git fetch origin)",
   "Bash(gwf rm -y -D *)",
   "Bash(ez2-dev-tunnel)",
+  "Bash(/ABS/PATH/dotfiles/bin/lenovo-deploy web-crawler)",
+  "Bash(/ABS/PATH/dotfiles/bin/lenovo-deploy web-crawler --restart)",
+  "Bash(/ABS/PATH/dotfiles/bin/lenovo-deploy market-data-server)",
+  "Bash(/ABS/PATH/dotfiles/bin/lenovo-deploy market-data-server --restart)",
+  "Bash(/ABS/PATH/dotfiles/bin/lenovo-deploy ai-gateway --restart)",
 ]
 capabilities = ["pr-manage", "land"]
 

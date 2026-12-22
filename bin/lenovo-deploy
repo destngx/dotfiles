@@ -1,0 +1,150 @@
+#!/usr/bin/env zsh
+# Deploy an app of the monorepo to the Windows machine from GitHub's main, or restart it there.
+# docs/lenovo-deploy.md says who runs it and which placeholders the deploying Mac fills in.
+#
+# It takes only the words in usage(), each compared with a fixed list, so nothing a caller
+# types reaches ssh, git or a shell. An app's .env.local is copied as a file, never printed.
+
+emulate -L zsh
+setopt err_exit no_unset pipe_fail extended_glob
+
+# Placeholders: a local commit on the Mac that deploys fills in the real values.
+host=windows-host
+projects='C:\Users\windows-user\projects'
+
+prog=${0:t}
+
+usage() {
+  print -u2 "usage: $prog web-crawler|market-data-server [--restart] [--print]"
+  print -u2 "       $prog ai-gateway --restart [--print]"
+  print -u2 "  Deploys the app from GitHub's main and checks its health."
+  print -u2 "  --restart  only restart what is installed there; sends no files"
+  print -u2 "  --print    show the steps; connects nowhere and changes nothing"
+  exit 64
+}
+
+fail() {
+  print -ru2 -- "$prog: $1"
+  exit ${2:-1}
+}
+
+(( $# )) || usage
+case $1 in
+  web-crawler)        app=web-crawler port=8002 installer=$projects'\web-crawler-install.ps1' ;;
+  market-data-server) app=market-data-server port=8000 installer=$projects'\market-data-server-install.ps1' ;;
+  # Its push still installs under the ssh login's own profile, so this path starts there.
+  ai-gateway)         app=ai-gateway port=8080 installer='projects\ai-gateway-install.ps1' ;;
+  *) usage ;;
+esac
+shift
+restart=0 dry=0
+for arg in "$@"; do
+  case $arg in
+    --restart) (( ! restart )) || usage; restart=1 ;;
+    --print) (( ! dry )) || usage; dry=1 ;;
+    *) usage ;;
+  esac
+done
+[[ $app != ai-gateway ]] || (( restart )) || usage
+
+# Nothing here may wait for an answer: it also runs in the background.
+exec </dev/null
+export GIT_TERMINAL_PROMPT=0
+
+# Print a command, then run it unless this is --print.
+run() {
+  print -r -- "+ ${(j: :)${(@q-)@}}"
+  (( dry )) || "$@"
+}
+
+# Run a command that ends in the installer's key=value lines, and keep those in $result.
+run_installer() {
+  local rc=0
+  run "$@" | tr -d '\r' | tee "$result" || rc=$?
+  return rc
+}
+
+field() { sed -n "s/^$1=//p" "$result" | tail -n 1; }
+
+# The installer checked /health on the machine itself; ask again from this Mac.
+check_health() {
+  local address='<the address the installer prints>' body
+  if (( ! dry )); then
+    [[ $(field health) == ok ]] || fail "$app reported health=${$(field health):-none}"
+    address=$(field address)
+    [[ $address == <0-255>.<0-255>.<0-255>.<0-255> ]] || fail "the installer printed no address for $app"
+  fi
+  local -a get=(curl -fsS --noproxy '*' --max-time 10 --retry 5 --retry-delay 3 --retry-connrefused "http://$address:$port/health")
+  print -r -- "+ ${(j: :)${(@q-)get}}"
+  (( ! dry )) || return 0
+  body=$("${get[@]}") || fail "the health check of $app failed: no good answer from port $port"
+  [[ $body =~ '"status"[[:space:]]*:[[:space:]]*"ok"' ]] || fail "the health check of $app failed: $body"
+  print -r -- "health: ok $body"
+}
+
+if (( dry )); then
+  work='<new temporary folder>' result=/dev/null
+else
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  work=${work:A}
+  result=$work/result
+fi
+
+if (( restart )); then
+  print "restarting $app on $host; no files are sent"
+  run_installer ssh -o BatchMode=yes -o ConnectTimeout=15 "$host" \
+    "powershell -NoProfile -ExecutionPolicy Bypass -File $installer -Restart" \
+    || fail "the restart of $app failed (exit $?)"
+  check_health
+  (( dry )) || print "restarted $app"
+  exit 0
+fi
+
+# The main checkout names the GitHub repo and holds the .env.local files. No code comes from it.
+main=
+for dir in ~/projects/personal/monorepo ~/projects/monorepo; do
+  [[ -d $dir/.git ]] && { main=$dir; break; }
+done
+if [[ -n $main ]]; then
+  url=$(git config --file "$main/.git/config" --get remote.origin.url) || fail "$main has no origin"
+  # github.com, or an ssh alias that names it.
+  [[ $url == (git@|ssh://git@|https://)[^/:]#github[^/:]#[/:]* ]] || fail "the origin of $main is not on GitHub"
+elif (( dry )); then
+  main='<main checkout>' url='<its GitHub origin>'
+else
+  fail "no monorepo checkout in ~/projects/personal/monorepo or ~/projects/monorepo"
+fi
+
+env_file=apps/$app/.env.local
+if [[ $app == market-data-server ]] && (( ! dry )) && [[ ! -f $main/$env_file ]]; then
+  fail "$app needs $main/$env_file, which is missing"
+fi
+
+clone=$work/monorepo
+print "deploying $app from GitHub's main to $host"
+# The apps deployed here hold no LFS file, so the clone leaves the others' as pointers.
+run env GIT_LFS_SKIP_SMUDGE=1 git -c core.hooksPath=/dev/null clone --quiet --depth 1 --single-branch --branch main -- "$url" "$clone" \
+  || fail "could not clone main from GitHub"
+commit='<the cloned commit>'
+(( dry )) || commit=$(git -C "$clone" rev-parse HEAD)
+print "commit: $commit"
+
+if (( dry )); then
+  print -r -- "+ cp -p $main/$env_file ${(q-)clone}/$env_file   (when it exists; never printed)"
+elif [[ -f $main/$env_file ]]; then
+  # -p keeps the time, which --keep-newer-env compares.
+  cp -p -- "$main/$env_file" "$clone/$env_file"
+fi
+
+# The push checks the lock with uv, which mise provides at the version the clone pins. mise reads
+# the pins only from a trusted folder, and must not install a missing tool here.
+(( dry )) || cd -- "$clone"
+run_installer env MISE_TRUSTED_CONFIG_PATHS="$clone" MISE_NOT_FOUND_AUTO_INSTALL=false \
+  "$clone/apps/$app/deploy/push-windows.zsh" "$host" --keep-newer-env \
+  || fail "the push of $app at $commit failed (exit $?)"
+check_health
+(( dry )) && print "+ rm -rf ${(q-)work}" || print "deployed $app at $commit"
