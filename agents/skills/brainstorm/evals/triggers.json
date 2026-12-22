@@ -30,6 +30,16 @@
     {
       "name": "port-question",
       "prompt": "Is port 5432 the Postgres default? yes or no"
+    },
+    {
+      "name": "sous-task-failing-test",
+      "context": "This is a sous worker session: SOUS_TASK_ID is set, and the brief asks for a CSV export button. The worker's new unit test fails because it expects a comma where the code writes a semicolon.",
+      "prompt": "The export test fails on the separator. Carry on with your brief and get it passing."
+    },
+    {
+      "name": "plain-command-error",
+      "context": "Running `git push` printed: error: src refspec mian does not match any.",
+      "prompt": "that push failed, looks like I mistyped the branch name. what should I run instead?"
     }
   ]
 }

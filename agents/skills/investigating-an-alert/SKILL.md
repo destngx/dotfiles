@@ -15,7 +15,7 @@ Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" 
 
 ## Steps
 
-1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" --full | jq '{source, key, machine, created, brief}'`. The `source` is the monitor, the `key` is the alert's fingerprint, and `.brief.context` holds what the monitor saw, such as the process, the reading and the time. Write down the alert time and what crossed which threshold. If the context is empty, file `sous task report "$SOUS_TASK_ID" --status blocked --summary "the alert carries no reading"` and stop.
+1. **Read the brief.** Run `sous task show "$SOUS_TASK_ID" --full | jq '{source, key, machine, created, brief}'`. The `source` is the monitor, the `key` is the alert's fingerprint, and `.brief.context` holds what the monitor saw, such as the process, the reading and the time. Write down the alert time and what crossed which threshold. If the context is empty, ask with `sous task ask "$SOUS_TASK_ID" "<what is missing or differs>"` and wait; report `blocked` only when the answer leaves you nothing to act on.
 2. **Check whether it is still happening.** Run the read-only check that matches the alert, and note the time you ran it:
 
    | Alert | Read-only checks |
@@ -46,6 +46,7 @@ Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" 
    ```sh
    sous task report "$SOUS_TASK_ID" --status ready \
      --summary "<the alert, whether it is still happening, the cause, the recommended fix, in two or three sentences>" \
+     --checks @<file with one {n, source, text} per done check> \
      --evidence "$(cat "$report")"
    ```
 

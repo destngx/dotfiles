@@ -1,17 +1,17 @@
 ---
 name: brainstorm
 skill_id: brainstorm
-description: MANDATORY HIGH-FREQUENCY AUTO-TRIGGER First step for (1) any complex/ambiguous request, and (2) ANY runtime error, validation failure, or command crash (e.g. MissingStatePathError, ConflictError). Do NOT touch files or write code until this chain completes. Stop, apply 5 Whys to diagnose the true root cause, and use First Principles thinking to propose clean, structural upstream fixes (like system prompts) instead of fragile code workarounds.
+description: "Find the root cause before changing anything: 5 Whys, then first principles. Use when the owner asks to brainstorm, to find why a failure keeps happening, to re-architect or redesign, or gives a vague request that spans several layers. Change no file until the analysis is shown. Not for a sous session (SOUS_TASK_ID or SOUS_AGENT is set), which follows its brief, charter and runbook, and not for an ordinary command or test failure you can read and fix."
 ---
 
 # SKILL: First Principles & 5 Whys Brainstorming
 
-This is the mandatory cognitive entry point for analyzing complex requests, debugging tracebacks, and solving system/validation errors. 
+Use this skill to find the root cause of a failure that keeps coming back or that you cannot explain, and to analyze vague or structural requests.
 
-## When to Trigger (Mandatory)
+## When to Use
 
-You MUST automatically invoke this skill in the following scenarios:
-1. **Runtime & Execution Errors**: Any terminal command crash, test failure, API `400`/`500` bad request, JSON parsing error, or traceback (e.g., `MissingStatePathError`).
+Use it for:
+1. **Runtime & Execution Errors**: A failure that keeps coming back or that you cannot explain: a terminal command crash, test failure, API `400`/`500` bad request, JSON parsing error, or traceback (e.g., `MissingStatePathError`).
 2. **Ambiguous or Structural Requests**: Whenever the user asks to "re-architect", "integrate", "redesign", or requests features that span multiple system layers.
 3. **Prompt & Logic Mismatches**: Any alignment issues between GraphWeave workflows, catalog node validation rules, or preprocessor steps.
 
