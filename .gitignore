@@ -23,6 +23,7 @@ claude/mcp-needs-auth-cache.json
 claude/file-history
 claude/feedback
 claude/shell-snapshots
+claude/rm-guard
 claude/telemetry
 result
 zsh/**
