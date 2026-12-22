@@ -5,7 +5,7 @@ description: Catch the user up on a freelance job from its handover material. Us
 
 # handover
 
-A job lives in `~/projects/<company>/<project>`: `raw/` holds the material as received, `sources/` the text made from it, `out/BRIEFING.md` the briefing. The CLI does the mechanical work and you write the briefing. Design: `~/projects/monorepo/docs/handover-intake/README.md`.
+A job lives in `~/projects/<company>/<project>`: `raw/` holds the material as received, `sources/` the text made from it, `out/BRIEFING.md` the briefing, `out/topics.toml` the study topics. The CLI does the mechanical work and you write the briefing and the topics. Design: `~/projects/monorepo/docs/handover-intake/README.md`.
 
 ```sh
 HI=~/projects/monorepo/apps/handover-intake/scripts/handover-intake
@@ -59,8 +59,27 @@ Rules:
 - The user knows AWS and little else in the cloud. When the material uses another cloud (Azure, GCP, Alibaba, ...), add a "<Cloud> for an AWS engineer" section after "Decisions already made": a table of every service the project uses with its closest AWS service and what differs, then the differences that matter for the user's tasks. At the first mention of each service elsewhere in the briefing, add the AWS name in parentheses, for example "Key Vault (≈ Secrets Manager + KMS)". Mark the mapping as general knowledge, not from the material.
 - When new material arrives, update the briefing in place: keep what still holds, change what moved, and add the new facts with their citations.
 
-## 4. Commit and show
+## 4. List the study topics
+
+When the job shows a gap the user has to learn, such as a database or a protocol their tasks need, write it to `out/topics.toml`. With no gap, write no file. Never list what the user already knows, or a tool the material only mentions.
+
+```toml
+[[topic]]
+title = "Postgres row locking"
+docs = "https://www.postgresql.org/docs/current/explicit-locking.html"
+```
+
+- `title` and `docs` are the only keys. Any other key makes the app refuse the whole file.
+- `title`: one line of plain text, at most 100 characters, in general terms. No dotted names, which read like a host: write "ASP NET".
+- `docs`: the https page of the official documentation that teaches the topic, with no user, port, query or double escape. The site must be on the list in section 7 of the design README. When no listed site covers a topic, leave the topic out and tell the user.
+- A topic may leave the job, so it holds nothing of the client, on every job: no client, company, project, person, host or number from the material, no internal code name and no `[PERSON-2]` placeholder. For a made-up client Acme with a project Falcon, "Postgres row locking" is fine and "Row locks in Acme's Falcon orders table" is not.
+
+Then run `$HI topics` in the job folder. It exits 1 when it refuses a topic and gives the topic's number and the rule: rewrite that topic in general terms or remove it, and run it again. Look again at every title it flags as a possible person's name. The check misses names it does not know, so read each line yourself too. If the command is not available, tell the user the topics are unchecked.
+
+Never send a topic to the interview coach, and never paste the block the command prints to it or write it into its files. Only the user does that: they tick topics in the app's Topics tab, where all start unticked, and send them.
+
+## 5. Commit and show
 
 - In the job folder: `git add -A && git commit -m "<what arrived>: <what changed in the briefing>"`. The job repo has no remote; never add one.
 - Start the app if it is not running: `$HI serve` in the background. Give the user `http://127.0.0.1:8765/ui/job/<company>/<project>` for the Mac, and the `https://<this mac>.ts.net:8765/ui/...` address that `serve` prints for a phone on the tailnet.
-- Reply with a short summary of the project, the status, and the questions for the guide.
+- Reply with a short summary of the project, the status, the questions for the guide, and how many study topics wait in the Topics tab, if any.
