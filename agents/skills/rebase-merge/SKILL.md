@@ -47,7 +47,8 @@ changing the script.
    git log --oneline origin/main..HEAD
    ```
 
-   When it lists more than one commit, squash them into one:
+   When it lists more than one commit, or its only commit is a merge commit
+   (`git log --merges --oneline origin/main..HEAD` prints it), squash the branch into one plain commit:
 
    ```sh
    git reset --soft "$(git merge-base origin/main HEAD)"
@@ -56,7 +57,8 @@ changing the script.
 
    The message is one conventional commit in the repo's style that names the whole change, such as the PR title.
    It carries no agent name, no task ID and no `Co-Authored-By` or generated-by line. When it lists exactly one
-   commit, skip the squash. The squash rewrites a pushed branch, and prepare pushes it with `--force-with-lease`.
+   commit and that is no merge commit, skip the squash. The squash rewrites a pushed branch, and prepare pushes it
+   with `--force-with-lease`.
 
 2. **Prepare.** From the branch's worktree (or from anywhere, naming the branch):
 
@@ -73,6 +75,8 @@ changing the script.
    skipped it.
    - Exit 2 means a precondition failed. Report it. For uncommitted changes, ask the user to commit first. A
      submodule counts even when `.gitmodules` hides it: the message says how to put one back that nobody changed.
+     For a merge commit on the branch, go back to step 1: the squash keeps the work made inside it, such as a solved
+     conflict, and the rebase would drop it.
    - Exit 3 means the rebase conflicted. The script aborted it, so the branch is unchanged. Report the
      `conflict=` files and stop. Do not resolve conflicts silently. The fix is a rerun of the task, which follows
      "Rerun after a landing conflict" below.

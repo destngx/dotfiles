@@ -222,6 +222,27 @@ test_prepare_drops_commit_that_is_wholly_on_main() {
   assert_contains "$out" "nothing to land" "message"
 }
 
+# The bug this guards: a rebase leaves merge commits out, so prepare pushed the branch without merged.txt, which was
+# made inside one.
+test_prepare_refuses_merge_commit() {
+  setup prepare-merge-commit
+  advance_main other.txt other
+  fixture_begin
+  git -C "$T/wt" fetch -q origin
+  git -C "$T/wt" merge -q --no-ff --no-commit origin/main >/dev/null 2>&1
+  echo merged >"$T/wt/merged.txt"
+  git -C "$T/wt" add merged.txt
+  git -C "$T/wt" commit -qm "merge main"
+  local before
+  before="$(git -C "$T/wt" rev-parse HEAD)"
+  fixture_end
+  run "$T/wt" prepare
+  assert_eq "$code" 2 "exit code" || return
+  assert_contains "$out" "merge commit" "message" || return
+  assert_eq "$(git -C "$T/wt" rev-parse HEAD)" "$before" "branch tip" || return
+  ! git -C "$T/origin.git" show-ref -q --verify refs/heads/feat/x || fail "the branch was pushed"
+}
+
 test_prepare_refuses_moved_hidden_submodule() {
   setup prepare-moved-submodule
   hide_submodule lib

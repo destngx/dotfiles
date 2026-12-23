@@ -134,8 +134,12 @@ cmd_prepare() {
   git -C "$wt" fetch -q origin
   require_base "$wt"
 
-  local before after rebase_out conflicts
+  local before after merges rebase_out conflicts
   before="$(git -C "$wt" rev-parse HEAD)"
+  # A rebase leaves merge commits out, and with them any work made inside one, such as a solved conflict.
+  merges="$(git -C "$wt" rev-list --merges --max-count=1 "origin/$base..HEAD")"
+  [[ -z "$merges" ]] ||
+    die 2 "$branch has a merge commit, which a rebase leaves out with any work made inside it; squash the branch to one commit first"
   # A plain rebase skips a commit whose patch is on the base, and the patch leaves out a submodule that .gitmodules
   # hides, so it would drop a submodule change that is not there. With the option git replays every commit and drops
   # only one that turns out empty.

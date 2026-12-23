@@ -12,7 +12,8 @@
 #                                 remove the named worktrees (path, branch, or directory name) without
 #                                 prompts; dirty or in-use ones are skipped. -D also deletes each branch
 #                                 whose commits are all on origin's default branch, under any commit ID
-#                                 (fetched first), and skips the worktree when they are not
+#                                 (fetched first), and skips the worktree when they are not, or when a
+#                                 merge commit keeps git from telling
 #   gwf gc [-y] [-D] [days]       offer stale worktrees for removal: branch merged into origin's default
 #                                 branch, upstream gone, or clean and idle for [days] (default 14).
 #                                 Without a terminal it only lists them; -y removes them without prompts
@@ -385,24 +386,33 @@ _gwf_submodule_ignore() {
   (( ! $#options )) || print -rl -- "${options[@]}"
 }
 
-# Whether every commit on branch $1 is on $2, under the same commit ID or as the same patch under
-# another one (a rebase or cherry-pick merge), i.e. `git cherry` lists no '+' commit. Runs in the main
-# worktree $3, so a base of HEAD means its checkout. git cherry leaves a submodule with ignore = all in
-# .gitmodules out of the patch and has no option against it, so a commit whose submodule change is not on
-# $2 would count as merged; the config options turn that off.
+# Whether all work on branch $1 is on $2: the branch's tip is, or each of its commits is there as the same
+# patch under another commit ID (a rebase or cherry-pick merge), i.e. `git cherry` lists no '+' commit.
+# Otherwise fails with the reason in $why, which the caller declares. git cherry leaves merge commits out, so
+# work made inside one, such as a solved conflict, would go unnoticed: a branch with a merge commit that $2
+# lacks never counts as merged. Runs in the main worktree $3, so a base of HEAD means its checkout. git
+# cherry also leaves a submodule with ignore = all in .gitmodules out of the patch and has no option against
+# it, so a commit whose submodule change is not on $2 would count as merged; the config options turn that off.
 _gwf_merged() {
-  local out options
+  local out options ref=refs/heads/$1
+  why="'$1' has commits not on $2"
+  command git -C "$3" merge-base --is-ancestor "$ref" "$2" 2>/dev/null && return
+  out=$(command git -C "$3" rev-list --merges --max-count=1 "$2..$ref" 2>/dev/null) || return
+  if [[ -n $out ]]; then
+    why="'$1' has a merge commit that is not on $2, so git cannot tell whether all its work is there, even after a squash merge (by hand, once its worktree is gone: git branch -D ${(q)1})"
+    return 1
+  fi
   options=$(_gwf_submodule_ignore "$3") || return
-  out=$(_gwf_ignore=none command git -C "$3" ${(f)options} cherry "$2" "$1" 2>/dev/null) || return
+  out=$(_gwf_ignore=none command git -C "$3" ${(f)options} cherry "$2" "$ref" 2>/dev/null) || return
   [[ $'\n'$out != *$'\n+'* ]]
 }
 
 # Remove the given worktree paths. Interactively: confirm, then offer to remove in-use or dirty
 # worktrees anyway and to delete their branches. With -y: no prompts, in-use and dirty worktrees are
-# skipped, and -D deletes branches whose commits are all on origin's default branch; a worktree whose
-# branch has other commits is skipped, so its branch and checkout both stay.
+# skipped, and -D deletes branches whose work is all on origin's default branch; any other worktree is
+# skipped, so its branch and checkout both stay.
 _gwf_remove_paths() {
-  local yes=0 delete_branch=0 failed=0 main=$(_gwf_main) base=$(_gwf_default_base) wt branch cwds users
+  local yes=0 delete_branch=0 failed=0 main=$(_gwf_main) base=$(_gwf_default_base) wt branch cwds users why
   while [[ $1 != -- ]]; do
     case $1 in -y) yes=1 ;; -D) delete_branch=1 ;; esac
     shift
@@ -441,7 +451,7 @@ _gwf_remove_paths() {
       print
     fi
     if (( yes && delete_branch )) && [[ -n $branch ]] && ! _gwf_merged "$branch" "$base" "$main"; then
-      print -u2 "gwf: skipping $wt, '$branch' has commits not on $base"
+      print -u2 "gwf: skipping $wt, $why"
       failed=1
       continue
     fi
@@ -466,7 +476,7 @@ _gwf_remove_paths() {
     elif read -q "?Delete branch '$branch'? [y/N] "; then
       print
       _gwf_merged "$branch" "$base" "$main" && command git branch -D -- "$branch" ||
-        { read -q "?'$branch' has commits not on $base. Force delete? [y/N] " && command git branch -D -- "$branch"; print; }
+        { read -q "?$why. Force delete? [y/N] " && command git branch -D -- "$branch"; print; }
     else
       print
     fi

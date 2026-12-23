@@ -2,13 +2,14 @@
 # Tests for worktree.zsh (gwf). Each case builds a bare origin, a clone with a gwf worktree and a
 # second clone that lands work on main, in a temporary directory, so nothing touches a real repo: git
 # stops looking for a repo at $ROOT, may only use local file remotes, and a failed setup ends its case.
-# Run: zsh git/worktree.test.zsh
+# Run: zsh git/worktree.test.zsh [case]...
 # Shell options stay at zsh's defaults, as in the gwf executable, since gwf is sourced into this shell.
 
 HERE=${0:A:h}
 ROOT=$(mktemp -d "${TMPDIR:-/tmp}/gwf-test.XXXXXX") || exit 1
 ROOT=${ROOT:A}
 trap 'chmod -R u+rw "$ROOT"; rm -rf -- "$ROOT"' EXIT
+trap 'exit 1' INT TERM HUP  # zsh skips the EXIT trap when a signal ends it
 
 # A git hook that runs this file sets GIT_DIR and the like, which would point git at the real repo.
 unset $(command git rev-parse --local-env-vars)
@@ -64,6 +65,33 @@ land_rebased() {
   command git -C "$T/up" push -q origin main
 }
 
+# Merges a newer base into the branch, with merged.txt added inside the merge commit.
+merge_with_own_edit() {
+  setopt local_options err_return
+  commit "$T/up" other.txt other
+  command git -C "$T/up" push -q origin main
+  command git -C "$WT" fetch -q origin
+  command git -C "$WT" merge -q --no-ff --no-commit origin/main >/dev/null 2>&1
+  commit "$WT" merged.txt merged
+}
+
+# Then lands the other commits on the base as GitHub's rebase merge does, which leaves merge commits out,
+# so merged.txt is all that the base lacks.
+land_all_but_merge_commit() {
+  setopt local_options err_return
+  merge_with_own_edit
+  command git -C "$T/up" fetch -q "$T/clone" feat/topic
+  command git -C "$T/up" cherry-pick $(command git -C "$T/up" rev-list --reverse --no-merges main..FETCH_HEAD) >/dev/null
+  command git -C "$T/up" push -q origin main
+}
+
+# Makes the worktree stale: its branch was pushed, then deleted on origin.
+upstream_gone() {
+  setopt local_options err_return
+  command git -C "$WT" push -q -u origin feat/topic 2>/dev/null
+  command git -C "$T/up" push -q origin :feat/topic
+}
+
 # Puts a submodule named $1 at lib, with ignore = all, on origin's main, and starts the branch over
 # from there. git needs no real submodule repo to commit one, so its commit IDs here are made up.
 LIB_OLD=${(l:40::1:)} LIB_NEW=${(l:40::2:)}
@@ -102,6 +130,32 @@ assert_all_kept() {
 
 rm_branch() { (cd -- "$T/clone" && gwf rm -y -D topic) </dev/null >"$T/out" 2>&1 }
 gc() { (cd -- "$T/clone" && gwf gc "$@") </dev/null >"$T/out" 2>&1 }
+
+# Runs gwf $2... as at a terminal: fzf picks the topic worktree, and each y/n prompt is printed and takes
+# the next letter of $1, or n when none is left.
+interactive() {
+  local answers=$1; shift
+  mkdir -p -- "$T/bin"
+  print -rl -- '#!/bin/sh' 'grep /topic' >"$T/bin/fzf"
+  chmod +x "$T/bin/fzf"
+  (
+    path=("$T/bin" $path)
+    _gwf_tty() { true }
+    read() {
+      [[ $1 == -q ]] || { builtin read "$@"; return }
+      local answer=${answers[1]:-n}
+      answers=${answers[2,-1]}
+      print -r -- "${2#\?}$answer"
+      [[ $answer == y ]]
+    }
+    cd -- "$T/clone" && gwf "$@"
+  ) </dev/null >"$T/out" 2>&1
+}
+
+assert_says_merge_commit() {
+  [[ $(<"$T/out") == *"'feat/topic' has a merge commit"*"git branch -D feat/topic"* ]] ||
+    fail "expected the reason and the command to delete the branch by hand"
+}
 
 run() {
   local name=$1
@@ -142,6 +196,68 @@ test_fast_forward_merged_branch_is_removed() {
   assert_ok $rc "gwf rm -y -D" &&
     assert_no_dir "$WT" "worktree" &&
     assert_no_branch feat/topic "local branch"
+}
+
+# git cherry leaves merge commits out, so it lists nothing here that is missing on the base.
+test_branch_with_work_in_a_merge_commit_is_kept() {
+  setup merge-commit || return
+  land_all_but_merge_commit || return
+  local rc=0; rm_branch || rc=$?
+  assert_not_ok $rc "gwf rm -y -D" && assert_all_kept && assert_says_merge_commit
+}
+
+test_merge_commit_that_is_on_the_base_is_removed() {
+  setup merge-landed || return
+  merge_with_own_edit || return
+  command git -C "$WT" push -q origin HEAD:main || return
+  local rc=0; rm_branch || rc=$?
+  assert_ok $rc "gwf rm -y -D" &&
+    assert_no_dir "$WT" "worktree" &&
+    assert_no_branch feat/topic "local branch"
+}
+
+test_gc_keeps_branch_with_work_in_a_merge_commit() {
+  setup gc-merge || return
+  land_all_but_merge_commit || return
+  upstream_gone || return
+  local rc=0; gc -y -D || rc=$?
+  assert_not_ok $rc "gwf gc -y -D" && assert_all_kept && assert_says_merge_commit
+}
+
+test_gc_removes_rebased_branch() {
+  setup gc-rebased || return
+  land_rebased || return
+  upstream_gone || return
+  local rc=0; gc -y -D || rc=$?
+  assert_ok $rc "gwf gc -y -D" &&
+    assert_no_dir "$WT" "worktree" &&
+    assert_no_branch feat/topic "local branch"
+}
+
+# Answers yes to removing the worktree and to deleting its branch; only a branch that gwf cannot take as
+# merged gets one more question, answered with no.
+test_interactive_delete_asks_again_for_work_in_a_merge_commit() {
+  local cmd
+  for cmd in rm gc; do
+    setup interactive-merge-$cmd || return
+    land_all_but_merge_commit || return
+    upstream_gone || return
+    interactive yy $cmd
+    assert_no_dir "$WT" "worktree ($cmd)" &&
+      assert_branch feat/topic "local branch ($cmd)" &&
+      assert_says_merge_commit || return
+  done
+}
+
+test_interactive_delete_removes_rebased_branch() {
+  local cmd
+  for cmd in rm gc; do
+    setup interactive-rebased-$cmd || return
+    land_rebased || return
+    upstream_gone || return
+    interactive yy $cmd
+    assert_no_dir "$WT" "worktree ($cmd)" && assert_no_branch feat/topic "local branch ($cmd)" || return
+  done
 }
 
 test_commit_with_hidden_submodule_missing_on_base_is_kept() {
@@ -237,8 +353,29 @@ test_failed_setup_stops_its_case() {
     fail "the repo around the fixtures has a new branch"
 }
 
-# Every case above, in the order of the file.
-for name in ${(f)"$(sed -n 's/^test_\([a-z_]*\)() {$/\1/p' "$HERE/worktree.test.zsh")"}; do
+# Runs one case of this file with a git that sends the signal to it in the middle of the setup.
+test_interrupt_removes_the_throwaway_folder() {
+  local signal rc
+  for signal in INT TERM HUP; do
+    T=$ROOT/interrupt-$signal
+    mkdir -p -- "$T/bin" "$T/tmp"
+    print -rl -- '#!/bin/sh' "[ \"\$1\" != clone ] || { echo sent >${(q)T}/sent; kill -$signal \$PPID; exit 1; }" \
+      "exec ${(q)commands[git]} \"\$@\"" >"$T/bin/git"
+    chmod +x "$T/bin/git"
+    rc=0
+    TMPDIR=$T/tmp PATH=$T/bin:$PATH zsh "$HERE/worktree.test.zsh" fast_forward_merged_branch_is_removed \
+      >"$T/out" 2>&1 || rc=$?
+    [[ -f $T/sent ]] || fail "$signal was never sent" || return
+    assert_not_ok $rc "the interrupted run ($signal)" || return
+    [[ $(<"$T/out") != *" passed, "* ]] || fail "$signal did not stop the run" || return
+    [[ -z $(ls -A -- "$T/tmp") ]] || fail "$signal left $(ls -A -- "$T/tmp")" || return
+  done
+}
+
+# The named cases, or every case above in the order of the file.
+cases=("$@")
+(( $#cases )) || cases=(${(f)"$(sed -n 's/^test_\([a-z_]*\)() {$/\1/p' "$HERE/worktree.test.zsh")"})
+for name in $cases; do
   run $name
 done
 
