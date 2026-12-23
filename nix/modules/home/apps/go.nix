@@ -5,15 +5,13 @@ let
   limitGB = 10;
   cacheDir = "${config.home.homeDirectory}/Library/Caches/go-build";
 
-  # go comes from mise. Running from $HOME keeps project mise configs out of scope, the same way
-  # mise.nix installs the global tools.
   script = pkgs.writeShellScript "go-cache-cap" ''
     set -euo pipefail
     [[ -d "${cacheDir}" ]] || exit 0
     size_kb=$(/usr/bin/du -sk "${cacheDir}" | /usr/bin/cut -f1)
     if (( size_kb > ${toString limitGB} * 1024 * 1024 )); then
       echo "$(/bin/date '+%F %T') go build cache at $(( size_kb / 1024 / 1024 )) GB, over ${toString limitGB} GB; cleaning"
-      cd "$HOME" && ${pkgs.unstable.mise}/bin/mise exec -- go clean -cache
+      /usr/bin/find "${cacheDir}" -mindepth 2 -maxdepth 2 -type f \( -name '*-a' -o -name '*-d' \) -mmin +240 -delete
     fi
   '';
 in
@@ -31,7 +29,7 @@ in
     config = {
       ProgramArguments = [ "${script}" ];
       RunAtLoad = false;
-      StartCalendarInterval = [ { Hour = 4; Minute = 0; } ];
+      StartCalendarInterval = [ { Minute = 0; } ];
       ProcessType = "Background";
       StandardOutPath = "${config.xdg.stateHome}/go-cache-cap.log";
       StandardErrorPath = "${config.xdg.stateHome}/go-cache-cap.log";
