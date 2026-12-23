@@ -482,19 +482,13 @@ job_files            = ["handover"]
 
 [plugins.money]
 machine = "destnguyxns-macbook-air"
-url = "http://127.0.0.1:9090"
-key_file = "~/Library/Application Support/wealth-management/service.key"
 
 [plugins.health]
 machine = "destnguyxns-macbook-air"
-url = "http://127.0.0.1:9191"
-key_file = "~/Library/Application Support/health-watcher/service.key"
 
 [plugins.coach]
 machine = "destnguyxns-macbook-air"
 
 [plugins.handover]
 machine = "destnguyxns-macbook-air"
-url = "http://127.0.0.1:8765"
-key_file = "~/Library/Application Support/handover-intake/service.key"
 jobs_dir = "~/projects"
