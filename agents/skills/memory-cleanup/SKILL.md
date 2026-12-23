@@ -1,6 +1,6 @@
 ---
 name: memory-cleanup
-description: Propose the cross-machine memory cleanup on every Mac, for the common memory and each Mac's own memory, as the machine mate (helper) after its Mac's daily sous memory routine reports. Sort every memory into COMMON, MACHINE, STALE or DUPLICATE, merge into topic files, settle conflicts by the owner's newest words, shrink MEMORY.md, and write one sous memory apply-list per Mac, home Mac first, as a proposal the owner approves. Never applies a change, and never hands the read to a worker. Use when a machine mate's memory routine has reported and the cleanup is due, or for prompts like "clean up the memory on every machine", "optimize the memory" or "combine the memory cleanup reports". Not for the routine's nightly recheck of due memories (sous memory plan and apply), not for applying a list the owner approved (the sous mate's sous memory apply-list), and not for saving one new memory.
+description: Propose the cross-machine memory cleanup on every Mac, for the common memory and each Mac's own memory, as the machine mate (helper) after its Mac's daily sous memory routine reports. Sort every memory into COMMON, MACHINE, STALE or DUPLICATE, merge into topic files, settle conflicts by the owner's newest words, shrink MEMORY.md, and write one sous memory apply-list per Mac, home Mac first, as a proposal the owner approves. Never applies a change, and never hands the read to a worker. Use when a machine mate's memory routine has reported, or for prompts like "clean up the memory on every machine", "optimize the memory" or "combine the memory cleanup reports". Not for the routine's nightly recheck of due memories (sous memory plan and apply), not for applying a list the owner approved (the sous mate's sous memory apply-list), and not for saving one new memory.
 ---
 
 # memory-cleanup
@@ -12,9 +12,15 @@ Each Mac keeps its own memory folder, and the nightly routine only rechecks due 
 - **The machine mate (helper) on each Mac.** After its Mac's memory routine reports and the nightly rechecks are done, the helper runs the cleanup read itself, as a task it does in its own session, and writes that Mac's report (steps 1 to 6). It never starts a worker for it: a worker's sandbox cannot read the memory folder, and a worker gets memory only through its brief.
 - **The sous mate.** It gets one cleanup report from each Mac's helper, filed or skipped, and joins the filed ones into one morning card for the owner (steps 7 and 8). A machine mate cannot read another Mac's task records, so nobody else can.
 
-The cleanup is due when this Mac's MEMORY.md is over 150 lines or 20,000 bytes, or when the routine's recheck made 10 or more changes. Below that, the helper skips steps 1 to 6 but still ends its nightly cleanup task with its usual report to the sous mate: skipped, with the index size and the change count.
-
 The home Mac is the mini. Common memory lives there.
+
+How much the helper does depends on the size limit: this Mac's MEMORY.md is over 150 lines or 20,000 bytes, or the routine's recheck made 10 or more changes.
+
+- **Over the limit, on any Mac:** the full cleanup, steps 1 to 6.
+- **Below the limit, on a non-home Mac:** the common-rules check. Whatever the size of its memory, the helper still reads the folder and looks for COMMON memories. When it finds any, it files a list with only those. It does not need to know whether the home Mac already holds the rule: step 8 checks that.
+- **Below the limit, on the home Mac:** nothing to do, because its common rules are already home.
+
+The helper skips only when this Mac is below the limit and, on a non-home Mac, the check found no common rule. It still ends its nightly cleanup task with its usual report to the sous mate: skipped, with the index size and the change count.
 
 ## Rules
 
@@ -37,17 +43,20 @@ Every memory gets exactly one class. A memory that is half COMMON and half MACHI
 
 ## Steps
 
-1. **Read this Mac's memory, as the helper.** Once the routine has reported and the cleanup is due, the helper reads MEMORY.md and every file in the memory folder itself. Note the Mac's name and whether it is the home Mac. Do not hand this read to a worker, and do not paste memory into a brief for it.
-2. **Sort.** Put each file into one of the four classes. Write the class, the file and a one-line reason.
+1. **Read this Mac's memory, as the helper.** Once the routine has reported, and unless this is the home Mac below the size limit, the helper reads MEMORY.md and every file in the memory folder itself. Note the Mac's name and whether it is the home Mac. Do not hand this read to a worker, and do not paste memory into a brief for it.
+2. **Sort.** Put each file into one of the four classes. Write the class, the file and a one-line reason. For the common-rules check, keep only the COMMON files, then do steps 4 and 6 for those and leave out steps 3 and 5. When there are none, report skipped.
 3. **Merge into topic files.** Group what stays by topic, such as commits and PRs, sous, the owner's preferences, or one project. Each topic becomes one file that holds every rule on it. The merges and rewrites that build it go on the list.
 4. **Settle conflicts.** When two memories disagree, the one with the owner's newest words wins. List every conflict: both rules, their dates, the one kept and why. A conflict with no owner words on either side stays open as a question for the owner.
 5. **Shrink MEMORY.md.** The index has a short COMMON section and a THIS MACHINE section, one line per file. Aim near 1,000 tokens on the home Mac. On another Mac it stays tiny, because its common rules live on the home Mac. The index change goes on the list (rule 5).
 6. **Write this Mac's report.** It holds the apply-list for this Mac as JSON, the sort table from step 2, the conflicts from step 4, the common rules this Mac wants the home Mac to hold, and the token count of MEMORY.md before and after. The helper files the list as this Mac's proposal with the machine-mate filing command that the sous change on branch fix/sous-memory-cleanup-by-helper adds; the machine mate charter from that change gives its exact form. The helper then ends its nightly cleanup task with its usual report to the sous mate: filed, with the proposal. Apply nothing.
+   For the common-rules check, the list names each common rule for the home Mac to hold, and its only changes are the deletes of those copies, a rewrite that takes the common half out of a mixed file, and the index change that goes with them. Everything else in the folder stays as it is.
+   The engine may still hold a list, such as within 7 days of this Mac's last filed proposal. The report then says skipped, with the engine's reason.
 7. **Collect every Mac's report.** The sous mate waits for the helper's cleanup report, filed or skipped, from every Mac whose engine answers. A skipped Mac sends nothing on to the owner.
 8. **Combine, home Mac first.** The sous mate checks the filed lists against each other:
    - every common rule a non-home Mac deletes is held on the home Mac's list or already in its folder, or the delete comes off that Mac's list
    - a common rule found on two Macs becomes one file on the home Mac
    - a conflict between Macs is settled as in step 4
+   - when the home Mac skipped but another Mac filed common rules, the home Mac still gets a list, which holds the rules it lacks
    Write the final lists in apply order: the home Mac's first, then each other Mac's. Put them on one morning card for the owner, with the conflicts and open questions at the top. On the owner's yes, the sous mate applies each list with `sous memory apply-list`.
 
 ## Apply-list limits
@@ -61,7 +70,7 @@ Every memory gets exactly one class. A memory that is half COMMON and half MACHI
 
 ## Done when
 
-- Each filed report holds its apply-list, sort table, conflicts and MEMORY.md token count before and after. Each skipped report holds the index size and the change count.
+- Each filed report holds its apply-list, sort table, conflicts and MEMORY.md token count before and after. A list from the common-rules check holds only common rules. Each skipped report holds the index size and the change count.
 - The sous mate has a cleanup report, filed or skipped, from every Mac whose engine answers.
 - The morning card lists one apply-list per filed Mac, home Mac first, and every list passes the limits above.
 - No memory folder changed: `git status --short` in each memory folder prints nothing, and its `git log` shows no commit from the cleanup.
@@ -71,6 +80,7 @@ Every memory gets exactly one class. A memory that is half COMMON and half MACHI
 - **Applying instead of proposing.** The routine may change memory on its own for its nightly recheck, but the helper never does for the cleanup. Every cleanup change waits for the owner.
 - **Handing the read to a worker.** It fails: a worker's sandbox cannot read the memory folder or its index, and on 2026-12-16 the cleanup failed on the mini and the Air this way. The helper runs steps 1 to 6 itself. A worker gets memory only through its brief.
 - **A non-home Mac deleting first.** A common rule deleted on the Air before the home Mac holds it is gone from every Mac. Rule 3 and step 8 exist for this.
+- **Skipping a small non-home Mac by its size.** The size limit is for the full cleanup only. The Air skipped every night from 2026-12-17 because its memory was small, and its common rules never reached the mini.
 - **Reading another Mac's tasks from a machine mate.** It fails. Each helper files its own Mac's proposal, and the sous mate joins them.
 - **A change kind the engine refuses.** Moving or creating a file is not a change kind. Build a new topic file with a merge or a rewrite.
 - **An index that misses a file.** The engine refuses the list. Check the index against the folder after every merge and delete.

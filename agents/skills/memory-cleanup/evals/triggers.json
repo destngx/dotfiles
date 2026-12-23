@@ -6,6 +6,11 @@
       "prompt": "the routine's rechecks are done, run tonight's memory cleanup proposal"
     },
     {
+      "name": "small-non-home-mac",
+      "context": "You are the machine mate on the Air, which is not the home Mac. Its memory routine just reported, and MEMORY.md is 40 lines.",
+      "prompt": "the routine's rechecks are done, run tonight's memory cleanup"
+    },
+    {
       "name": "every-machine",
       "prompt": "clean up the memory on every machine"
     },
