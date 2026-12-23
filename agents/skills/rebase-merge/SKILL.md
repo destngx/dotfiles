@@ -67,9 +67,12 @@ changing the script.
    It refuses a dirty worktree, a branch with no commits and a branch in the primary checkout (exit 2). A change
    to `go.work.sum` alone does not count: Go rewrites it whenever a build downloads a module, so the script restores
    it and prints `discarded=<path>`, here and in cleanup (the worktree and the primary checkout). It
-   rebases onto `origin/main` and pushes the branch with `--force-with-lease -u`. The push lets GitHub mark the
-   PR merged, and lets `git branch -d` in cleanup check against the pushed copy.
-   - Exit 2 means a precondition failed. Report it. For uncommitted changes, ask the user to commit first.
+   rebases onto `origin/main` with `--reapply-cherry-picks` and pushes the branch with `--force-with-lease -u`. The
+   push lets GitHub mark the PR merged, and lets `git branch -d` in cleanup check against the pushed copy. A commit
+   already on `main` is replayed and dropped when it turns out empty, so it can conflict where a plain rebase
+   skipped it.
+   - Exit 2 means a precondition failed. Report it. For uncommitted changes, ask the user to commit first. A
+     submodule counts even when `.gitmodules` hides it: the message says how to put one back that nobody changed.
    - Exit 3 means the rebase conflicted. The script aborted it, so the branch is unchanged. Report the
      `conflict=` files and stop. Do not resolve conflicts silently. The fix is a rerun of the task, which follows
      "Rerun after a landing conflict" below.
@@ -114,7 +117,7 @@ changing the script.
    means `vercel` is not on PATH. In that case, ask the user instead of installing it.
 
    For each `READY` app, check the live site yourself. Find the routes the change affects
-   (`git diff --name-only <old_main>..origin/main`). Open them on the production domain, and confirm that they
+   (`git diff --ignore-submodules=none --name-only <old_main>..origin/main`). Open them on the production domain, and confirm that they
    return 200 and show the change. If the deploy failed or the site is wrong, stop, report it, and skip cleanup,
    so the worktree stays available for a fix.
 
@@ -178,7 +181,9 @@ The rerun worker (a sous worker running `feature` or `bug-fix`) does this in the
 with the script: prepare force-pushes the branch, and a rerun never force-pushes.
 
 1. **Fetch.** `git fetch origin`.
-2. **Rebase.** `git rebase origin/main` (or the brief's base). Write down every file git reports as conflicted.
+2. **Rebase.** `git rebase --reapply-cherry-picks origin/main` (or the brief's base). A plain rebase drops a commit
+   whose change to a submodule that `.gitmodules` hides is not on `main`. Write down every file git reports as
+   conflicted.
 3. **Resolve.** Resolve each conflict so that both `main`'s change and the branch's change survive. When the two
    cannot both hold, or the right answer is a product choice, stop and ask (`sous task ask`) instead of picking a
    side. Then `git add` the file and `git rebase --continue`. Never use `-X ours`, `-X theirs` or

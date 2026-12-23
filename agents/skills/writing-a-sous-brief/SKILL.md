@@ -26,7 +26,7 @@ A task that carries existing commits checks its branch:
 
 ```sh
 git log --oneline origin/main..HEAD                # exactly one commit
-git diff <source commit> HEAD -- <paths>           # empty: the carried change is all there
+git diff --ignore-submodules=none <source commit> HEAD -- <paths>   # empty: the carried change is all there
 ```
 
 t-20261215-k9yvd7 checked state that exists only after landing. The reviewer could not pass it, and the review looped.
@@ -34,7 +34,7 @@ t-20261215-k9yvd7 checked state that exists only after landing. The reviewer cou
 ## 3. Write paths cover every file the change touches
 
 - When documented behaviour changes, add the app's docs folder (`docs/<app>/`) to `--write`.
-- For carried commits, take the file list from each commit: `git show --stat <commit>`. Every path in it goes in `--write`.
+- For carried commits, take the file list from each commit: `git show --ignore-submodules=none --stat <commit>`. Every path in it goes in `--write`.
 
 t-20261215-k9yvd7 carried a commit that touched `sous/config.toml`, and the brief left that file out.
 
@@ -83,7 +83,7 @@ On 2026-12-23 a draft made a word search smarter, when the root cause was that s
 - [ ] A dotfiles draft bound for GitHub carries `--machine destnguyxns-macbook-air` and base `main`.
 - [ ] One `--branch` and one PR.
 - [ ] Every done check and `--verify` runs in the worker's sandbox at its head, with no `origin/main` state, merged PR, deploy or `gh`.
-- [ ] Carried commits: the done list has the `git log` and `git diff` checks above, and `--write` holds every path from `git show --stat`.
+- [ ] Carried commits: the done list has the `git log` and `git diff` checks above, and `--write` holds every path from `git show --ignore-submodules=none --stat`.
 - [ ] `--write` includes `docs/<app>/` when documented behaviour changes.
 - [ ] One commit on the base by default. When the owner's requirement asks for N commits, the brief has `--commits N` and a done check for exactly N commits.
 - [ ] A change across apply or deploy units that depend on each other has a done check for the `Apply order` list, with the order or a request to find it.

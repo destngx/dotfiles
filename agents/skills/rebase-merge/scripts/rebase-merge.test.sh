@@ -1,29 +1,46 @@
 #!/usr/bin/env bash
 # Tests for rebase-merge.sh. Each case builds a bare origin, a primary checkout on main and a feature worktree in a
 # temporary directory, with stub gh, vercel, gwf and pnpm binaries on PATH, so nothing touches the real remote.
-# Run: bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.test.sh
+# Run: bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.test.sh [test name]...
+#
+# No case can reach a real repo: the fixtures live outside any repo, git stops looking for one at $ROOT, git may only
+# use local file remotes, and a fixture step that fails ends its case before the next git command.
 set -uo pipefail
 
 SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/rebase-merge.sh"
-REPO_TMP="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)/tmp"
-mkdir -p "$REPO_TMP"
-ROOT="$(mktemp -d "$REPO_TMP/rebase-merge-test.XXXXXX")"
+ROOT="$(mktemp -d "${TMPDIR:-/tmp}/rebase-merge-test.XXXXXX")" && ROOT="$(cd "$ROOT" && pwd -P)" || exit 1
 trap 'rm -rf "$ROOT"' EXIT
+
+# A git hook that runs this file sets GIT_DIR and the like, which would point every git command at the real repo.
+unset $(git rev-parse --local-env-vars) GIT_SSH_COMMAND GIT_SSH
+export GIT_CEILING_DIRECTORIES="$ROOT" GIT_ALLOW_PROTOCOL=file
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 passed=0
 failed=0
 
 fail() {
   echo "  FAIL: $*"
-  failed=$((failed + 1))
   return 1
 }
 
 assert_eq() { [[ "$1" == "$2" ]] || fail "$3: expected '$2', got '$1'"; }
 assert_contains() { [[ "$1" == *"$2"* ]] || fail "$3: expected output to contain '$2', got: $1"; }
 
+# Between these two, a command that fails ends the case, which runs in a subshell of its own. Bash ignores set -e
+# inside a condition, so never call a fixture function after if, ! or before && or ||.
+fixture_begin() {
+  trap 'echo "  FAIL: a fixture step failed, so the case stopped"' EXIT
+  set -e
+}
+fixture_end() {
+  set +e
+  trap - EXIT
+}
+
 # Sets up $T/origin.git, $T/primary (main) and $T/wt (branch feat/x with one commit) and stub binaries in $T/bin.
 setup() {
+  fixture_begin
   T="$ROOT/$1"
   mkdir -p "$T/bin"
   git init -q --bare -b main "$T/origin.git"
@@ -79,6 +96,7 @@ EOF
 echo "\$*" >>"$T/pnpm-calls"
 EOF
   chmod +x "$T/bin/"*
+  fixture_end
 }
 
 # Runs the script with the stubs first on PATH. Sets $out and $code.
@@ -93,6 +111,7 @@ run() {
 # Adds a commit on origin/main from a scratch clone, so the branch falls behind.
 advance_main() {
   local file="$1" content="$2"
+  fixture_begin
   git clone -q "$T/origin.git" "$T/scratch-$file" 2>/dev/null
   git -C "$T/scratch-$file" -c user.email=t@e -c user.name=t -c core.hooksPath=/dev/null \
     commit -q --allow-empty -m "chore: bump" 2>/dev/null
@@ -100,6 +119,7 @@ advance_main() {
   git -C "$T/scratch-$file" add -A
   git -C "$T/scratch-$file" -c user.email=t@e -c user.name=t -c core.hooksPath=/dev/null commit -qm "chore: $file"
   git -C "$T/scratch-$file" push -q origin main
+  fixture_end
 }
 
 test_prepare_pushes_branch_without_rewrite() {
@@ -154,6 +174,68 @@ test_prepare_refuses_branch_without_commits() {
   assert_contains "$out" "nothing to land" "message"
 }
 
+# Commits a submodule at path $1, which .gitmodules hides with ignore = all, on origin/main, and starts feat/x over
+# from there. git needs no real submodule repo to commit one, so the commit IDs are made up.
+LIB_OLD=1111111111111111111111111111111111111111
+LIB_NEW=2222222222222222222222222222222222222222
+hide_submodule() {
+  local path="$1"
+  fixture_begin
+  printf '[submodule "lib"]\n\tpath = %s\n\turl = ../lib\n\tignore = all\n' "$path" >"$T/primary/.gitmodules"
+  git -C "$T/primary" add .gitmodules
+  mkdir -p "$T/primary/$path"
+  git -C "$T/primary" update-index --add --cacheinfo "160000,$LIB_OLD,$path"
+  git -C "$T/primary" commit -qm "chore: add lib"
+  git -C "$T/primary" push -q origin main
+  git -C "$T/wt" reset -q --hard origin/main
+  fixture_end
+}
+
+# Commits feature.txt and the submodule at $1 on feat/x, in one commit.
+commit_with_submodule() {
+  fixture_begin
+  echo feature >"$T/wt/feature.txt"
+  git -C "$T/wt" add feature.txt
+  git -C "$T/wt" update-index --cacheinfo "160000,$LIB_NEW,$1"
+  git -C "$T/wt" commit -qm "feat: x and lib"
+  fixture_end
+}
+
+# The bug this guards: a plain rebase compares patches without the hidden submodule, took this commit as already on
+# main, where only its file is, and dropped it.
+test_prepare_keeps_commit_whose_hidden_submodule_is_not_on_main() {
+  setup prepare-hidden-submodule
+  hide_submodule lib
+  commit_with_submodule lib
+  advance_main feature.txt feature
+  run "$T/wt" prepare
+  assert_eq "$code" 0 "exit code" || return
+  assert_contains "$out" "commits=1" "commit count" || return
+  assert_eq "$(git -C "$T/origin.git" rev-parse feat/x:lib)" "$LIB_NEW" "submodule on the pushed branch"
+}
+
+test_prepare_drops_commit_that_is_wholly_on_main() {
+  setup prepare-already-on-main
+  advance_main feature.txt feature
+  run "$T/wt" prepare
+  assert_eq "$code" 2 "exit code" || return
+  assert_contains "$out" "nothing to land" "message"
+}
+
+test_prepare_refuses_moved_hidden_submodule() {
+  setup prepare-moved-submodule
+  hide_submodule lib
+  commit_with_submodule lib
+  fixture_begin
+  git init -q "$T/wt/lib"
+  git -C "$T/wt/lib" -c user.email=t@e -c user.name=t commit -q --allow-empty -m moved
+  fixture_end
+  run "$T/wt" prepare
+  assert_eq "$code" 2 "exit code" || return
+  assert_contains "$out" " M lib" "lists the submodule" || return
+  assert_contains "$out" "git submodule update" "says how to put it back"
+}
+
 test_prepare_finds_worktree_by_branch_name() {
   setup prepare-by-name
   run "$T/primary" prepare feat/x
@@ -170,12 +252,14 @@ test_prepare_refuses_main() {
 # Pushes branch <name> to origin, one commit ahead of main, from a scratch clone.
 add_origin_branch() {
   local name="$1"
+  fixture_begin
   git clone -q "$T/origin.git" "$T/scratch-$name" 2>/dev/null
   git -C "$T/scratch-$name" checkout -q -b "$name"
   echo "$name" >"$T/scratch-$name/$name.txt"
   git -C "$T/scratch-$name" add -A
   git -C "$T/scratch-$name" -c user.email=t@e -c user.name=t -c core.hooksPath=/dev/null commit -qm "chore: $name"
   git -C "$T/scratch-$name" push -q origin "$name"
+  fixture_end
 }
 
 test_land_and_cleanup_on_a_non_main_base() {
@@ -252,6 +336,21 @@ test_land_names_a_sous_change() {
   echo "module apps/sous" >"$T/wt/apps/sous/go.mod"
   git -C "$T/wt" add -A
   git -C "$T/wt" commit -qm "feat(sous): y"
+  run "$T/wt" prepare
+  run "$T/wt" land
+  assert_eq "$code" 0 "exit code" || return
+  assert_contains "$out" "sous_update=$(git -C "$T/wt" rev-parse feat/x)" "sous update"
+}
+
+test_land_names_a_sous_change_in_a_hidden_submodule() {
+  setup land-sous-submodule
+  fixture_begin
+  mkdir -p "$T/primary/apps/sous"
+  echo "module apps/sous" >"$T/primary/apps/sous/go.mod"
+  git -C "$T/primary" add apps/sous
+  fixture_end
+  hide_submodule apps/sous/lib
+  commit_with_submodule apps/sous/lib
   run "$T/wt" prepare
   run "$T/wt" land
   assert_eq "$code" 0 "exit code" || return
@@ -499,7 +598,7 @@ test_cleanup_fails_when_origin_unreachable() {
   run "$T/wt" prepare
   run "$T/wt" land
   stub_unreachable_ssh_origin ssh
-  out="$(cd "$T/primary" && PATH="$T/bin:$PATH" GIT_CONFIG_GLOBAL=/dev/null bash "$SCRIPT" cleanup feat/x 2>&1)"
+  out="$(cd "$T/primary" && PATH="$T/bin:$PATH" GIT_ALLOW_PROTOCOL=file:ssh bash "$SCRIPT" cleanup feat/x 2>&1)"
   code=$?
   [[ "$code" != 0 ]] || fail "exit code 0" || return
   [[ "$out" != *"_deleted="* ]] || fail "claimed a branch was deleted: $out" || return
@@ -511,14 +610,48 @@ test_cleanup_fails_when_origin_unreachable() {
 test_keeps_user_ssh_command() {
   setup ssh-command-kept
   stub_unreachable_ssh_origin my-ssh
-  (cd "$T/primary" && PATH="$T/bin:$PATH" GIT_SSH_COMMAND=my-ssh bash "$SCRIPT" cleanup feat/x >/dev/null 2>&1)
+  (cd "$T/primary" && PATH="$T/bin:$PATH" GIT_ALLOW_PROTOCOL=file:ssh GIT_SSH_COMMAND=my-ssh bash "$SCRIPT" cleanup feat/x >/dev/null 2>&1)
   assert_contains "$(cat "$T/ssh-calls")" "my-ssh" "uses the user's command" || return
   [[ "$(cat "$T/ssh-calls")" != *ConnectTimeout* ]] || fail "replaced GIT_SSH_COMMAND"
 }
 
-for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
+# The bug this guards: a setup whose clone failed went on, and its later git commands ran in the repo around the
+# fixtures. Here that repo is a throwaway one, with nothing but the stop itself to protect it.
+test_failed_setup_stops_before_the_next_git_command() {
+  setup failed-setup
+  local outer="$T/outer" before
+  git init -q -b main "$outer"
+  git -C "$outer" -c user.email=t@e -c user.name=t commit -q --allow-empty -m outer
+  mkdir "$outer/tmp"
+  before="$(git -C "$outer" for-each-ref; cat "$outer/.git/config")"
+  cat >"$T/bin/git" <<STUB
+#!/usr/bin/env bash
+echo "\$1" >>"$T/git-calls"
+[[ "\$1" != clone ]] || exit 128
+exec "$(command -v git)" "\$@"
+STUB
+  chmod +x "$T/bin/git"
+  out="$(ROOT="$outer/tmp"; GIT_CEILING_DIRECTORIES=""; PATH="$T/bin:$PATH"; setup inner; echo went-on)"
+  code=$?
+  [[ "$code" != 0 && "$out" != *went-on* ]] || fail "the case went on after a failed setup" || return
+  assert_contains "$out" "a fixture step failed" "message" || return
+  assert_eq "$(paste -sd ' ' - <"$T/git-calls")" "init clone" "git commands run" || return
+  assert_eq "$(git -C "$outer" for-each-ref; cat "$outer/.git/config")" "$before" "the repo around the fixtures"
+}
+
+test_no_case_can_reach_a_network_remote() {
+  setup no-network
+  out="$(git -C "$T/primary" push ssh://git@example.invalid/repo.git main 2>&1)"
+  assert_contains "$out" "transport 'ssh' not allowed" "a push over SSH" || return
+  mkdir "$T/plain"
+  ! git -C "$T/plain" rev-parse --git-dir >/dev/null 2>&1 || fail "a plain folder resolves to a repo"
+}
+
+for t in ${@:-$(declare -F | awk '{print $3}' | grep '^test_')}; do
   echo "$t"
-  if "$t"; then passed=$((passed + 1)); fi
+  # Not in a condition, see fixture_begin.
+  ("$t")
+  if [[ $? -eq 0 ]]; then passed=$((passed + 1)); else failed=$((failed + 1)); fi
 done
 echo "passed=$passed failed=$failed"
 [[ $failed -eq 0 ]]

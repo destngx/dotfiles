@@ -42,8 +42,8 @@ The brief's `timebox` is a hard stop. When it runs out, or your inbox says "time
 All of these hold, and anyone can check them:
 
 - `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready` or a later state (`reviewing`, `landing`, `landed`, `waiting`).
-- `.report.head` equals `git rev-parse HEAD` in the worktree, and `git status --short` is empty.
-- `git diff --name-only "<base>...HEAD"` lists only paths inside `scope.write`, and none inside `scope.deny`.
+- `.report.head` equals `git rev-parse HEAD` in the worktree, and `git status --short --ignore-submodules=none` is empty.
+- `git diff --ignore-submodules=none --name-only "<base>...HEAD"` lists only paths inside `scope.write`, and none inside `scope.deny`.
 - Every link in the note resolves to a file in the vault, and every claim names a source or is marked inferred.
 - `.report.checks` answers every numbered check of the done condition, each with a source.
 
@@ -54,8 +54,8 @@ Run these from the worktree root. `<base>`, `<branch>` and `<note>` come from th
 ```sh
 sous task show "$SOUS_TASK_ID" --full | jq '.brief.verify[]'    # the brief's verify list; run each one as written
 git branch --show-current                                  # the brief's branch
-git status --short                                         # empty: everything is committed
-git diff --name-only "<base>...HEAD"                       # every path is in scope
+git status --short --ignore-submodules=none                # empty: everything is committed
+git diff --ignore-submodules=none --name-only "<base>...HEAD"   # every path is in scope
 git log --format='%h %s%n%b' "<base>..HEAD"                # conventional subject, no agent name or task ID
 grep -o '\[\[[^]|#]*' "<note>" | sed 's/^\[\[//' | sort -u # each wikilink target; find it with: git ls-files | grep -F "<target>.md"
 sous task show "$SOUS_TASK_ID" --full | jq '{state, report}'

@@ -74,7 +74,7 @@ _gwf_display() {
 
 _gwf_pick() {
   _gwf_display | fzf --ansi --reverse --height=50% --delimiter='\t' --with-nth=2 --exit-0 \
-    --preview='git -C {1} -c color.status=always status -sb; echo; git -C {1} log --oneline --graph --color=always -30' \
+    --preview='git -C {1} -c color.status=always status -sb --ignore-submodules=none; echo; git -C {1} log --oneline --graph --color=always -30' \
     --preview-window='right,55%' "$@" | cut -f1
 }
 
@@ -287,7 +287,7 @@ _gwf_remove() {
 # commit and not created within $1 days. A fresh branch with no commits yet also counts as "merged",
 # so it only qualifies once it goes idle.
 _gwf_stale() {
-  local days=${1:-14} main=$(_gwf_main) base=$(_gwf_default_base) now=$(date +%s) wt branch sha ts
+  local days=${1:-14} main=$(_gwf_main) base=$(_gwf_default_base) now=$(date +%s) wt branch sha ts changes
   local -a merged gone created
   merged=(${(f)"$(command git for-each-ref --merged="$base" --format='%(refname:short)' refs/heads)"})
   gone=(${(f)"$(command git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads |
@@ -296,7 +296,9 @@ _gwf_stale() {
 
   _gwf_rows | while IFS=$'\t' read -r wt branch sha; do
     [[ $wt == $main || ! -d $wt ]] && continue
-    [[ -n $(command git -C "$wt" status --porcelain 2>/dev/null) ]] && continue
+    # When git cannot tell the status, the worktree does not count as clean.
+    changes=$(command git -C "$wt" status --porcelain --ignore-submodules=none 2>/dev/null) &&
+      [[ -z $changes ]] || continue
     if (( ${gone[(Ie)$branch]} )); then
       print -r -- "$wt"$'\t'"upstream gone"
     elif (( ${merged[(Ie)$branch]} )) &&
@@ -354,18 +356,44 @@ _gwf_gc() {
         $1 in why { print $0 "  \033[36m" why[$1] "\033[0m" }' <(print -rl -- $candidates) - |
       fzf --ansi --reverse --height=50% --delimiter='\t' --with-nth=2 --multi --prompt='gc> ' \
         --header='stale worktrees, all selected | tab: keep one | enter: continue' --bind='load:select-all' \
-        --preview='git -C {1} -c color.status=always status -sb; echo; git -C {1} log --oneline --graph --color=always -30' \
+        --preview='git -C {1} -c color.status=always status -sb --ignore-submodules=none; echo; git -C {1} log --oneline --graph --color=always -30' \
         --preview-window='right,55%' | cut -f1)"})
   fi
   _gwf_remove_paths $flags -- $targets
 }
 
+# One git option per submodule that .gitmodules in worktree $1 names, setting its ignore to the value of
+# $_gwf_ignore. --config-env, since -c cuts a name at its first "=". Fails when git cannot read
+# .gitmodules. Git reads it from the checkout, else from the index, else from HEAD.
+_gwf_submodule_ignore() {
+  local file=$1/.gitmodules blob keys key
+  local -a from
+  local -aU options
+  if [[ -e $file || -L $file ]]; then
+    from=(--file "$file")
+  else
+    for blob in :.gitmodules HEAD:.gitmodules; do
+      command git -C "$1" rev-parse --verify --quiet "$blob" >/dev/null && { from=(--blob "$blob"); break; }
+    done
+    (( $#from )) || return 0
+  fi
+  keys=$(command git -C "$1" config "${from[@]}" --name-only --list 2>/dev/null) ||
+    { print -u2 "gwf: git cannot read .gitmodules in $1"; return 1; }
+  for key in "${(@f)keys}"; do
+    [[ $key == submodule.*.* ]] && options+=("--config-env=${key%.*}.ignore=_gwf_ignore")
+  done
+  (( ! $#options )) || print -rl -- "${options[@]}"
+}
+
 # Whether every commit on branch $1 is on $2, under the same commit ID or as the same patch under
 # another one (a rebase or cherry-pick merge), i.e. `git cherry` lists no '+' commit. Runs in the main
-# worktree $3, so a base of HEAD means its checkout.
+# worktree $3, so a base of HEAD means its checkout. git cherry leaves a submodule with ignore = all in
+# .gitmodules out of the patch and has no option against it, so a commit whose submodule change is not on
+# $2 would count as merged; the config options turn that off.
 _gwf_merged() {
-  local out
-  out=$(command git -C "$3" cherry "$2" "$1" 2>/dev/null) || return
+  local out options
+  options=$(_gwf_submodule_ignore "$3") || return
+  out=$(_gwf_ignore=none command git -C "$3" ${(f)options} cherry "$2" "$1" 2>/dev/null) || return
   [[ $'\n'$out != *$'\n+'* ]]
 }
 
@@ -425,7 +453,7 @@ _gwf_remove_paths() {
         failed=1
         continue
       fi
-      command git -C "$wt" status -s
+      command git -C "$wt" status -s --ignore-submodules=none
       read -q "?gwf: $wt has changes. Force remove (discards them)? [y/N] " || { print; continue; }
       print
       command git worktree remove --force -- "$wt" || continue

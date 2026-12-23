@@ -52,7 +52,7 @@ When the brief's timebox runs out, or your inbox says "timebox reached, report w
 - `sous task show "$SOUS_TASK_ID" --full | jq -r .state` prints `ready`, `partial` or `blocked`, not `running`.
 - `.report.evidence` has all six sections, and `## Decisions for the owner` lists at least one decision or says `None.`
 - Every finding names a source that resolves: the file and line exist, the commit is in `git log`, the command runs.
-- `git status --short` in the project is unchanged from before the task, and a scratch worktree has no commits.
+- `git status --short --ignore-submodules=none` in the project is unchanged from before the task, and a scratch worktree has no commits.
 
 ## Verify commands
 

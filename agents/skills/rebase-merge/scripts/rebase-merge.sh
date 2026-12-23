@@ -112,10 +112,15 @@ discard_go_work_sum() {
 }
 
 require_clean() {
-  local dirty
+  local dirty hint=""
   discard_go_work_sum "$1"
-  dirty="$(git -C "$1" status --porcelain)"
-  [[ -z "$dirty" ]] || die 2 "uncommitted changes in $1, commit them first:"$'\n'"$dirty"
+  # Without the option, git leaves out a submodule that .gitmodules hides with ignore = all.
+  dirty="$(git -C "$1" status --porcelain --ignore-submodules=none)"
+  [[ -n "$dirty" ]] || return 0
+  if [[ "$dirty" != "$(git -C "$1" status --porcelain --ignore-submodules=all)" ]]; then
+    hint=$'\n'"A submodule is listed. If you did not change it, do not commit it: git submodule update puts it back."
+  fi
+  die 2 "uncommitted changes in $1, commit them first:"$'\n'"$dirty$hint"
 }
 
 vercel_apps_at() {
@@ -131,7 +136,10 @@ cmd_prepare() {
 
   local before after rebase_out conflicts
   before="$(git -C "$wt" rev-parse HEAD)"
-  if ! rebase_out="$(git -C "$wt" rebase "origin/$base" 2>&1)"; then
+  # A plain rebase skips a commit whose patch is on the base, and the patch leaves out a submodule that .gitmodules
+  # hides, so it would drop a submodule change that is not there. With the option git replays every commit and drops
+  # only one that turns out empty.
+  if ! rebase_out="$(git -C "$wt" rebase --reapply-cherry-picks "origin/$base" 2>&1)"; then
     conflicts="$(git -C "$wt" diff --name-only --diff-filter=U)"
     git -C "$wt" rebase --abort
     if [[ -z "$conflicts" ]]; then
@@ -216,7 +224,7 @@ cmd_land() {
 sous_changed() {
   [[ "$base" == "$(default_base)" ]] || return 1
   git -C "$1" show "$3:apps/sous/go.mod" 2>/dev/null | grep -qx 'module apps/sous' || return 1
-  [[ -n "$(git -C "$1" diff --name-only "$2" "$3" -- apps/sous)" ]]
+  [[ -n "$(git -C "$1" diff --ignore-submodules=none --name-only "$2" "$3" -- apps/sous)" ]]
 }
 
 # Polls the production deployment of one app for a commit until it reaches a final state. Prints the state and URL.
