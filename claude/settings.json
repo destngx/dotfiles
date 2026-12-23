@@ -30,7 +30,7 @@
       "Read(**/secrets/**)",
       "Read(~/Library/Application Support/wealth-management/**)",
       "Read(~/Library/Application Support/health-watcher/**)",
-      "Read(~/Library/Application Support/interview-coach/**)",
+      "Read(~/Library/Application Support/interview-coach/session.json)",
       "Read(~/Library/Application Support/handover-intake/**)"
     ],
     "additionalDirectories": [
