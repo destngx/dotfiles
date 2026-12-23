@@ -492,8 +492,6 @@ key_file = "~/Library/Application Support/health-watcher/service.key"
 
 [plugins.coach]
 machine = "destnguyxns-macbook-air"
-url = "http://127.0.0.1:9595"
-key_file = "~/Library/Application Support/interview-coach/service.key"
 
 [plugins.handover]
 machine = "destnguyxns-macbook-air"
