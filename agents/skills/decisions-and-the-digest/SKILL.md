@@ -66,6 +66,8 @@ When `catch_up` is `true` (the `reason` is `first`, `away`, `gap` for 2 hours or
 
    Mark a decision older than 24 hours as aged, as the digest does, and say so in the message. A decision that came back from "later" says that too.
 
+   When the decision is about a failure, the reason gives the root cause in one line, or says it is not known yet.
+
    The options are the tap choices, so offer only real options from `.decision.options`. Include every URL the owner needs, such as the PR. The message must stand on its own, because the owner may see only this message.
 5. **Record the answer.** When the owner picks an option, run `sous decide <id> <choice> --words "<the owner's exact words>"`. The choice must be one of the options offered. When the owner's words match none of them, ask again in one line. Do not map loose words to an option.
    - "Later" or "ask me tomorrow" is a hold, not a choice. Run `sous decide <id> later --until <date> --words "<the owner's exact words>"`. `<date>` is `2026-11-05` (07:00 that day), `"2026-11-05 09:30"`, an RFC 3339 time or a duration such as `36h`, and must be in the future. When the owner gives no date, ask for one. The engine raises the decision in your inbox on that date, and you ask again. A decision never times out to a default, and no one answers it for the owner.

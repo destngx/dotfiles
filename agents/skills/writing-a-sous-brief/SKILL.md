@@ -64,6 +64,19 @@ A change can span several apply or deploy units: OpenTofu stacks, Kubernetes man
 
 ops-infras PR 265 (t-20261218-q86uzi) changed an IAM stack and a network stack whose apply needs the new permissions. Nothing named the order, and the owner worked it out while applying.
 
+## 8. A fix names the root cause and covers the whole kind of case
+
+A brief that fixes something states in its context:
+
+- the root cause, apart from the symptom, and how it is known
+- the other cases the same cause produces
+- why this fix, and not a simpler design in which the problem cannot occur
+- what stays uncovered
+
+When the records cannot prove the cause, send a read-only lookup first, or mark the cause as a guess and make proving it the first done check. The done list has a test for the whole kind of case, not only the reported one. The Approve message shows the cause and the coverage. For a small bug with one clear cause, one line covers all of this.
+
+On 2026-12-23 a draft made a word search smarter, when the root cause was that sous searched the text of a report at all. The better brief came only after the owner asked whether that was the root issue and whether the fix covered more than the one case.
+
 ## Before you show the draft
 
 - [ ] One repo. No `--allow-write` of a second repo whose change goes to GitHub; that change has its own draft in the same Approve.
@@ -74,3 +87,4 @@ ops-infras PR 265 (t-20261218-q86uzi) changed an IAM stack and a network stack w
 - [ ] `--write` includes `docs/<app>/` when documented behaviour changes.
 - [ ] One commit on the base by default. When the owner's requirement asks for N commits, the brief has `--commits N` and a done check for exactly N commits.
 - [ ] A change across apply or deploy units that depend on each other has a done check for the `Apply order` list, with the order or a request to find it.
+- [ ] A fix: the context has the root cause and how it is known, the other cases, why not a simpler design, and what stays uncovered. The done list tests the whole kind of case, and the Approve message shows cause and coverage.

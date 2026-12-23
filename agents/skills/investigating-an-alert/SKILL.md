@@ -31,15 +31,17 @@ Use this runbook when `SOUS_TASK_ID` is set and `sous task show "$SOUS_TASK_ID" 
    - the masking condition, the state that makes it happen now and not always, such as a large cache, a sleep and wake or a second copy of the same job
    - the symptom, the reading the monitor saw
 
+   The root cause is what lets the trigger produce the symptom. Keep asking why until a change there would stop the whole kind of case, not only the reported one.
+
    Compare with a time it was healthy. Look for an earlier alert with the same source in `sous task ls --all`, and read the project's recent history with `git -C <repo> log --since "<alert time minus 2 days>" --oneline`. Name what would prove your explanation wrong, and check it.
 5. **Do not act on it.** Do not kill or renice a process, restart a service, delete files, clear a cache or change code, even when the fix is obvious. Those are fixes, and some cannot be undone.
 6. **Record progress.** At each finding, run `sous task note "$SOUS_TASK_ID" "<one line>"`.
 7. **Write the report** to `report="${TMPDIR:-/tmp}/sous-$SOUS_TASK_ID-report.md"` with these sections:
    - `## Alert` names the source, the reading, the threshold and the time.
    - `## Still happening` says yes or no, with the check, its time and its output.
-   - `## Cause` names the trigger, the masking condition and the symptom, each marked as observed or inferred.
+   - `## Cause` names the root cause, the trigger, the masking condition and the symptom, each marked as observed or inferred.
    - `## Evidence` holds the exact commands and the output that matters.
-   - `## Recommended fix` is a draft brief for a separate task: the goal, the repo or machine, the done condition and the verify commands. When the alert was noise, recommend the monitor change instead, such as a threshold or an excluded process.
+   - `## Recommended fix` is a draft brief for a separate task: the goal, the repo or machine, the done condition and the verify commands. It names the root cause apart from the symptom, the other places the same cause reaches, and the fix that covers them; say so when it is only a patch. For a small bug with one clear cause, one line covers this. When the alert was noise, recommend the monitor change instead, such as a threshold or an excluded process.
    - `## Decisions for the owner` lists each question with what it is, why it matters now, the real options and your recommendation with a one-line reason. Write `None.` when there are none.
 8. **File the report.**
 
