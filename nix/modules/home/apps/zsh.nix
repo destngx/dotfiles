@@ -41,8 +41,9 @@ in
     };
   };
 
-  # Override per machine in nix/hosts/<host>/.env.
-  secrets.fallbacks.OPENAI_ENV_BASE_URL = "http://localhost:8080/v1";
+  # ai-gateway is a neutral name that each Mac maps in /etc/hosts (see README.md), so a move of
+  # the gateway needs no change here. A value in nix/hosts/<host>/.env still wins over this one.
+  secrets.fallbacks.OPENAI_ENV_BASE_URL = "http://ai-gateway:8080/v1";
 
   programs.zsh = {
     enable = true;

@@ -91,7 +91,21 @@ Activation applies system and user configuration. Review the Nix changes and the
 
 After making configuration changes, repeat the check and evaluation commands above before activating again.
 
-### 4. Helpful flake commands
+### 4. Map the AI gateway
+
+pi (`pi/agent/models.json`) and the shell (`OPENAI_ENV_BASE_URL`) reach the AI gateway as `http://ai-gateway:8080`. `ai-gateway` is a neutral name, not a machine: each Mac maps it to the machine that runs the gateway with one line in `/etc/hosts`. Without that line every pi call fails with a connection error.
+
+```text
+<gateway-address>  ai-gateway
+```
+
+When the gateway moves, change the address in that line on each Mac and nothing in this repository. Do not set `OPENAI_ENV_BASE_URL` in `nix/hosts/<host>/.env`, because a value there wins over the default. To check that the gateway answers, without a model call:
+
+```sh
+curl -fsS -m 5 -o /dev/null -w '%{http_code}\n' -H 'X-AI-Provider: openai' http://ai-gateway:8080/v1/usage
+```
+
+### 5. Helpful flake commands
 
 ```sh
 # Update flake inputs and write the new revisions to flake.lock
