@@ -1,10 +1,12 @@
 {
   "providers": {
     "openai": {
-      "baseUrl": "http://ai-gateway:8080/v1"
+      "baseUrl": "http://ai-gateway:8080/v1",
+      "apiKey": "not-a-real-key"
     },
     "anthropic": {
-      "baseUrl": "http://ai-gateway:8080"
+      "baseUrl": "http://ai-gateway:8080",
+      "apiKey": "not-a-real-key"
     }
   }
 }

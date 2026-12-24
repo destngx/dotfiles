@@ -99,6 +99,8 @@ pi (`pi/agent/models.json`) and the shell (`OPENAI_ENV_BASE_URL`) reach the AI g
 <gateway-address>  ai-gateway
 ```
 
+That line is all a new Mac needs for pi to use the gateway. pi needs no login file for it: do not run `/login`, and do not copy or restore `pi/agent/auth.json`. The gateway holds the real credentials, but pi refuses to call a provider that has no key at all, so `pi/agent/models.json` gives `openai` and `anthropic` the dummy `apiKey` `not-a-real-key`. Never put a real key there. pi creates an empty `pi/agent/auth.json` by itself, and git ignores it. A key saved in that file wins over the dummy key.
+
 When the gateway moves, change the address in that line on each Mac and nothing in this repository. Do not set `OPENAI_ENV_BASE_URL` in `nix/hosts/<host>/.env`, because a value there wins over the default. To check that the gateway answers, without a model call:
 
 ```sh
