@@ -1,7 +1,21 @@
-pi/agent/npm
-pi/agent/sessions
-pi/agent/crashes.json
-pi/agent/models-store.json
+# pi writes its login, trust list, sessions and other state into pi/agent, and this
+# repo is public. So everything there is ignored, and config files are allowed by
+# name. A new config file needs its own line here.
+pi/agent/*
+!pi/agent/AGENTS.md
+!pi/agent/APPEND_SYSTEM.md
+!pi/agent/keybindings.json
+!pi/agent/models.json
+!pi/agent/notify.sh
+!pi/agent/settings.json
+!pi/agent/extensions/
+pi/agent/extensions/*
+!pi/agent/extensions/*.ts
+!pi/agent/extensions/lib/
+pi/agent/extensions/lib/*
+!pi/agent/extensions/lib/*.ts
+!pi/agent/extensions/lib/package.json
+
 claude/backups
 claude/cache
 claude/plugins
