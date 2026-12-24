@@ -26,6 +26,13 @@ per_project = 5
 [land.on]
 "github.com/destngx/monorepo" = "destnguyxns-macbook-air"
 
+# Checkouts each Mac keeps up to date by itself, and how many private local
+# commits each may hold. Every 5 minutes the engine fetches, then fast-forwards
+# or puts the private commits back on top. It never pushes; on a clash it leaves
+# the checkout as it was and tells the sous mate.
+[checkouts.follow]
+"~/projects/dotfiles" = 1
+
 # Outside apps (D-outside-sources): an app that is not part of sous and may
 # call the engine of the Macs it names, for the actions it lists. None is built
 # in. Its one action, request (sous request --source NAME), reaches the leading
