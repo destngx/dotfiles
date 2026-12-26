@@ -39,7 +39,7 @@
     },
     {
       "name": "mate-note",
-      "context": "You are the sous first mate.",
+      "context": "You are the sous mate.",
       "prompt": "add a note to t-20261112-n0te01 that the owner wants the MVCC note to cover HOT updates too"
     }
   ]

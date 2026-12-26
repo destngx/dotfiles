@@ -1,13 +1,13 @@
 ---
 name: recovering-a-stuck-worker
-description: Recover a sous worker that is stale, looping, silent or asking what its brief already answers, as the first mate or a machine mate. Read the task state, answer or redirect with sous task note, restart the worker with sous restart only when it is wedged, and stop after the second failed relaunch. Use for inbox events about a stale task, or prompts like "t-20261103-4k7q2m has been stale for 20 minutes" or "the herdr-glance worker keeps asking which branch to use". Not for a mate or engine that restarted (resuming-after-a-restart) and not for a worker that reported blocked on a decision (decisions-and-the-digest).
+description: Recover a sous worker that is stale, looping, silent or asking what its brief already answers, as the sous mate or a machine mate. Read the task state, answer or redirect with sous task note, restart the worker with sous restart only when it is wedged, and stop after the second failed relaunch. Use for inbox events about a stale task, or prompts like "t-20261103-4k7q2m has been stale for 20 minutes" or "the herdr-glance worker keeps asking which branch to use". Not for a mate or engine that restarted (resuming-after-a-restart) and not for a worker that reported blocked on a decision (decisions-and-the-digest).
 ---
 
 <!-- Adapted from the stuck-crewmate-recovery skill in firstmate, https://github.com/kunchenguid/firstmate, MIT License, Copyright (c) 2026 Kun Chen. -->
 
 # recovering-a-stuck-worker
 
-The first mate or a machine mate brings a stuck worker back to work, or stops trying and tells the owner. It reads the task's state first, then climbs a ladder: answer, redirect, restart, give up. Each rung is one `sous` command. The mate never types into a worker's pane, never starts a second worker on the same task, and never removes a worktree.
+The sous mate or a machine mate brings a stuck worker back to work, or stops trying and tells the owner. It reads the task's state first, then climbs a ladder: answer, redirect, restart, give up. Each rung is one `sous` command. The mate never types into a worker's pane, never starts a second worker on the same task, and never removes a worktree.
 
 Use only these commands: `sous task ls`, `sous task show`, `sous task note`, `sous inbox`, `sous restart`, `sous status`. A helper filing a task it does itself also uses `sous task report` and `sous mate-report`.
 
@@ -43,7 +43,7 @@ Use it when the inbox has an event about a stale task, when a worker ended its t
    ```
 
    Sous asks the worker to save its open work, waits up to 5 minutes for it to go idle, then starts a new session in the same worktree with the same task ID, the brief, the notes and a new token. The branch, commits and uncommitted files stay. Check it with `sous task show <id> --full | jq '.state, .worker.launches, .worker.seen'`: the state is `running`, `launches` went up by one, and `seen` is recent.
-7. **Stop after the second failed restart.** When the worker is still stuck after two restarts in this recovery, do not restart it again. Record the failure with `sous task note <id> "recovery failed after 2 restarts: <what happened>"`. The first mate then tells the owner in one message: what failed, what is kept (the branch, the commits and the worktree path from `.worker.worktree`), what it means for the goal, and the options, such as cancel, restart with a narrower brief, or leave it for the owner to look at. Follow `decisions-and-the-digest` for that message and for quiet hours. A machine mate leaves the note and the first mate picks it up.
+7. **Stop after the second failed restart.** When the worker is still stuck after two restarts in this recovery, do not restart it again. Record the failure with `sous task note <id> "recovery failed after 2 restarts: <what happened>"`. The sous mate then tells the owner in one message: what failed, what is kept (the branch, the commits and the worktree path from `.worker.worktree`), what it means for the goal, and the options, such as cancel, restart with a narrower brief, or leave it for the owner to look at. Follow `decisions-and-the-digest` for that message and for quiet hours. A machine mate leaves the note and the sous mate picks it up.
 
 ### A stuck reviewer
 
@@ -60,12 +60,12 @@ A task in `reviewing` whose reviewer is idle and has filed no verdict is a stuck
 A machine mate (the helper) may do a read-only lookup itself with `sous task add --handoff SEQ --self` (D-helper-does-it-itself). The engine marks such a task with `by` (the helper's name, in `sous task show <id>`), starts no worker for it, and sends the helper a `self` event. It has no worker session, so there is no pane to watch, no stale check and no relaunch, and `sous restart` refuses it. Never answer it with the ladder above and never start a worker for it.
 
 - **When `by` is you** (it matches `echo "$SOUS_AGENT"`), the task is your own work, not a stuck worker. Do the lookup as its brief says, within its timebox, then file it as a worker would: `sous task report <id> --status ready|partial|blocked --summary "..." --evidence "..." --checks '...'`, followed by `sous mate-report --task <id> --status done --text "<the answer>"`. At the timebox, report `partial` with what you have and what is left.
-- **When `by` names another helper**, that helper is doing it, and only it can move the task. The first mate sends a steer with `sous task note <id> "<the next action in one line>"`, which reaches that helper as a `steer` event, never a worker. When the helper is not alive in `sous status`, follow "A stuck machine mate" below for the helper, not for the task.
+- **When `by` names another helper**, that helper is doing it, and only it can move the task. The sous mate sends a steer with `sous task note <id> "<the next action in one line>"`, which reaches that helper as a `steer` event, never a worker. When the helper is not alive in `sous status`, follow "A stuck machine mate" below for the helper, not for the task.
 - **A `partial` or `blocked` report** gets the owner's rerun or cancel, as a worker's does. A rerun goes back to the helper as a `self` event, never to a worker.
 
 ### A stuck machine mate
 
-The first mate restarts a machine mate with `sous restart mate-<machine>` only when `sous status` shows the mate is not alive. The engine allows 3 relaunches of a mate per hour. After that it raises one alarm and stops relaunching until the owner acts. Do not try again past the alarm. Tell the owner instead.
+The sous mate restarts a machine mate with `sous restart mate-<machine>` only when `sous status` shows the mate is not alive. The engine allows 3 relaunches of a mate per hour. After that it raises one alarm and stops relaunching until the owner acts. Do not try again past the alarm. Tell the owner instead.
 
 ## Done when
 

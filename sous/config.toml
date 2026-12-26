@@ -4,7 +4,7 @@
 [engine]
 port = 9696
 machine = ""                  # empty means the Tailscale name, else the host name
-first_mate = "ez2s-mac-mini"  # whose first mate leads from milestone 2; every Mac runs its own until then
+first_mate = "ez2s-mac-mini"  # whose sous mate leads from milestone 2; every Mac runs its own until then
 
 [timing]
 stale_seconds = 240
@@ -76,10 +76,13 @@ hard_limits = ["~/.kube", "~/.aws", "~/.ssh", "~/.claude", "{claude_config}", "~
 # profile.
 protect = ["**/.claude", "dotfiles/agents", "dotfiles/claude", "**/STRATEGY.md"]
 # Folders that hold a repo's git hooks: protected everywhere, and the files
-# their scripts name are protected in every checkout but the session's own.
+# their scripts name are protected in every checkout. Only a session's own
+# worktree or clone is left out: a session that works in a main checkout can't
+# change them there.
 hook_folders = [".husky", ".githooks"]
-# What a commit-hook runner reads, protected in every checkout but the
-# session's own: its config, the code eslint and prettier load, node_modules.
+# What a commit-hook runner reads: its config, the code eslint and prettier
+# load, node_modules. Protected in every checkout, a main checkout a session
+# works in included; only a session's own worktree or clone is left out.
 hook_inputs = [
   "package.json", ".lintstagedrc*", "lint-staged.config.*", "lefthook*", ".lefthook*",
   ".pre-commit-config.yaml", ".simple-git-hooks*", ".huskyrc*", "commitlint.config.*", ".commitlintrc*",

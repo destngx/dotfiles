@@ -37,7 +37,7 @@
     },
     {
       "name": "stale-alert-worker",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "the worker on the CPU alert task has been stale for 20 minutes"
     }
   ]

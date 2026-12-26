@@ -2,12 +2,12 @@
   "fire": [
     {
       "name": "were-restarted",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "you were restarted, pick up where you left off"
     },
     {
       "name": "rebooted",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "the mini rebooted overnight, what is still running?"
     },
     {
@@ -17,14 +17,14 @@
     },
     {
       "name": "save-open-work",
-      "context": "You are the sous first mate on ezmacmini. A runbook update just merged.",
+      "context": "You are the sous mate on ezmacmini. A runbook update just merged.",
       "prompt": "sous wants you to save your open work before it restarts you"
     }
   ],
   "no_fire": [
     {
       "name": "stale-worker",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "t-20261103-4k7q2m has been stale for 20 minutes"
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "name": "my-call",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "what needs my call this morning?"
     },
     {

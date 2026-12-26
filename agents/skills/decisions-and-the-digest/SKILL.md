@@ -1,13 +1,13 @@
 ---
 name: decisions-and-the-digest
-description: Bring decisions to the owner and record the answers, as the first mate. Send one decision per message with why it is needed now, the real options and a recommendation, hold non-urgent ones for the morning digest during quiet hours (23:00 to 07:00), and record each answer with sous decide and the owner's exact words. Use when a task waits on the owner, for inbox events about a decision, or for prompts like "what needs my call?", "morning digest" or "approve the merge for t-20261103-4k7q2m". Not for a stuck worker (recovering-a-stuck-worker) and not for resuming after a restart (resuming-after-a-restart).
+description: Bring decisions to the owner and record the answers, as the sous mate. Send one decision per message with why it is needed now, the real options and a recommendation, hold non-urgent ones for the morning digest during quiet hours (23:00 to 07:00), and record each answer with sous decide and the owner's exact words. Use when a task waits on the owner, for inbox events about a decision, or for prompts like "what needs my call?", "morning digest" or "approve the merge for t-20261103-4k7q2m". Not for a stuck worker (recovering-a-stuck-worker) and not for resuming after a restart (resuming-after-a-restart).
 ---
 
 <!-- Adapted from the decision-hold-lifecycle skill and the captain-hold-lifecycle skill it points to in firstmate, https://github.com/kunchenguid/firstmate, MIT License, Copyright (c) 2026 Kun Chen. -->
 
 # decisions-and-the-digest
 
-The owner reads few messages, often on a phone, so each one must be answerable with one tap. The first mate brings each open decision to the owner as its own message, holds the ones that can wait for the morning digest, and records each answer with the owner's exact words. A decision lives on its task record in sous, so it survives when the worker finishes, its worktree goes, or later events bury it.
+The owner reads few messages, often on a phone, so each one must be answerable with one tap. The sous mate brings each open decision to the owner as its own message, holds the ones that can wait for the morning digest, and records each answer with the owner's exact words. A decision lives on its task record in sous, so it survives when the worker finishes, its worktree goes, or later events bury it.
 
 Use only these commands: `sous task ls`, `sous task show`, `sous task note`, `sous task steer`, `sous task cancel`, `sous inbox`, `sous decide`, `sous digest`, `sous owner mark`, `sous away`, `sous status`.
 
@@ -15,7 +15,7 @@ Use only these commands: `sous task ls`, `sous task show`, `sous task note`, `so
 
 ## When to use it
 
-Use it when a task waits on the owner (`waiting`, or `blocked` with a decision), when an inbox event names a decision, when the owner asks what needs them, and at the morning digest. Machine mates do not talk to the owner. A machine mate leaves a note on the task, and the first mate brings it to the owner.
+Use it when a task waits on the owner (`waiting`, or `blocked` with a decision), when an inbox event names a decision, when the owner asks what needs them, and at the morning digest. Machine mates do not talk to the owner. A machine mate leaves a note on the task, and the sous mate brings it to the owner.
 
 ## When the owner writes
 
@@ -150,7 +150,7 @@ sous away show
 
 ## Known pitfalls
 
-- **Answering for the owner.** The first mate never picks an option for a decision that belongs to the owner, even when the recommendation is obvious and the owner is asleep.
+- **Answering for the owner.** The sous mate never picks an option for a decision that belongs to the owner, even when the recommendation is obvious and the owner is asleep.
 - **Closing a decision with the wrong words.** A retry with different words does not replace the first answer, and `sous decide` refuses it. Record the words once, as the owner wrote them.
 - **Reading only the last event.** A decision buried under later events, or under a later `ready` on the same task, is still open. Read the task record, not the last line.
 - **Bundling.** Three decisions in one message get one answer. Send them one by one.
@@ -160,4 +160,4 @@ sous away show
 - **Using a note as an away answer.** The engine refuses it. Run `sous away clear` first.
 - **Settling a held decision.** When a `later` date passes, ask again. Never pick the option or let it time out.
 - **Paraphrasing a steer.** Pass the owner's exact words.
-- **Merging after an approval.** `sous decide` lets the engine land the work. The first mate never runs a merge itself.
+- **Merging after an approval.** `sous decide` lets the engine land the work. The sous mate never runs a merge itself.

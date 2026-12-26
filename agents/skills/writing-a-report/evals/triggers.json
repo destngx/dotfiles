@@ -43,7 +43,7 @@
     },
     {
       "name": "what-is-running",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "the mini rebooted, give me a rundown of what is still running"
     }
   ]

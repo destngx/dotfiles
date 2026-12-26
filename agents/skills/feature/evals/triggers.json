@@ -43,7 +43,7 @@
     },
     {
       "name": "mate-note",
-      "context": "You are the sous first mate on ezmacmini.",
+      "context": "You are the sous mate on ezmacmini.",
       "prompt": "add a note to t-20261103-4k7q2m that the owner wants semicolons in the CSV"
     }
   ]
