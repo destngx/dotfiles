@@ -78,23 +78,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/projects/dotfiles/claude/hooks/notify.sh capture"
-          },
-          {
-            "type": "command",
             "command": "$HOME/projects/dotfiles/claude/hooks/amphetamine-awake.sh start",
             "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/projects/dotfiles/claude/hooks/notify.sh notify"
           }
         ]
       }
@@ -102,10 +87,6 @@
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/projects/dotfiles/claude/hooks/notify.sh notify"
-          },
           {
             "type": "command",
             "command": "$HOME/projects/dotfiles/claude/hooks/herdr-bg-tasks.sh",
