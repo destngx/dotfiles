@@ -22,6 +22,7 @@
     ../../modules/home/apps/pnpm.nix
     ../../modules/home/apps/nx.nix
     ../../modules/home/apps/python.nix
+    ../../modules/home/apps/package-cache-prune.nix
     ../../modules/home/apps/ghostty.nix
     ../../modules/home/apps/terminal.nix
     ../../modules/home/apps/peco.nix

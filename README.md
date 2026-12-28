@@ -51,7 +51,7 @@ nix flake --help
 
 ### 2. Get the repository and inspect the flake
 
-Before evaluating or activating, create a host directory under `nix/hosts/` with a `machine.nix` defining its hostname, macOS username, home directory, repository checkout directory, and Nix system architecture. The `hostName` value is the flake configuration name; it does not have to match macOS's LocalHostName. Keep `repositoryDirectory` aligned with the actual checkout path because shell startup and application symlinks use it.
+Before evaluating or activating, create a host directory under `nix/hosts/` with a `machine.nix` defining its hostname, macOS username, home directory, repository checkout directory, and Nix system architecture. A host that imports `nix/modules/home/apps/package-cache-prune.nix` also sets `monorepoDirectory`, the path of its monorepo checkout, whose mise config pins uv; without it the build fails with a message that names the setting. mise must trust that path (`trusted_config_paths` in `mise/config.toml`). The `hostName` value is the flake configuration name; it does not have to match macOS's LocalHostName. Keep `repositoryDirectory` aligned with the actual checkout path because shell startup and application symlinks use it.
 
 From the repository root, set shell variables for the configured host and user, then inspect and validate the configuration without applying it:
 

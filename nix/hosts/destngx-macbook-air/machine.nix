@@ -3,6 +3,8 @@
   username = "destnguyxn";
   homeDirectory = "/Users/destnguyxn";
   repositoryDirectory = "/Users/destnguyxn/projects/dotfiles";
+  # Its mise config pins the uv that package-cache-prune.nix runs.
+  monorepoDirectory = "/Users/destnguyxn/projects/monorepo";
   system = "aarch64-darwin";
   unstablePackages = [
     # Unstable: pnpm 12 global installs (npm.package_manager = "pnpm") need mise >= 2026.9.2.

@@ -246,8 +246,8 @@ domains = [
 [grants.owner-config-files]
 why = "the session reads the owner's git config and the sous config; neither can be rewritten"
 read = [
-  "{home}/.gitconfig", "{home}/.config/git/ignore", "{home}/.config/git/config",
-  "{home}/.config/git/attributes", "{sous_config}",
+  "{home}/.gitconfig", "{home}/.gitconfig-personal", "{home}/.config/git/ignore",
+  "{home}/.config/git/config", "{home}/.config/git/attributes", "{sous_config}",
 ]
 follow_links = true
 skip_missing = true

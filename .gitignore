@@ -38,7 +38,9 @@ claude/file-history
 claude/feedback
 claude/shell-snapshots
 claude/rm-guard
+claude/state
 claude/telemetry
+karabiner/automatic_backups/
 result
 zsh/**
 **/zsh-zimfw

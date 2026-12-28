@@ -31,7 +31,19 @@
       "Read(~/Library/Application Support/wealth-management/**)",
       "Read(~/Library/Application Support/health-watcher/**)",
       "Read(~/Library/Application Support/interview-coach/session.json)",
-      "Read(~/Library/Application Support/handover-intake/**)"
+      "Read(~/Library/Application Support/handover-intake/**)",
+      "Bash(git push origin --delete main)",
+      "Bash(git push origin --delete develop)",
+      "Bash(git push origin --delete * main)",
+      "Bash(git push origin --delete * develop)",
+      "Bash(git push origin --delete main *)",
+      "Bash(git push origin --delete develop *)",
+      "Bash(git push origin :main)",
+      "Bash(git push origin :develop)",
+      "Bash(git branch -D main)",
+      "Bash(git branch -D develop)",
+      "Bash(git branch -d main)",
+      "Bash(git branch -d develop)"
     ],
     "additionalDirectories": [
       "~/projects"
