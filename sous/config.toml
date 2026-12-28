@@ -102,6 +102,87 @@ secret_names = [
   "secrets.*", "*.secret", "service-account*.json",
 ]
 
+# Commands no session runs, whatever its role allows. A raw pod log can hold a
+# password, so logs are read only through the script that masks them.
+[guard.block_commands.kubectl-logs]
+program = "kubectl"
+words = ["logs"]
+why = "sous blocks kubectl logs: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.kubectl-raw-log]
+program = "kubectl"
+words = ["get"]
+arg = "*/pods/*/log*"
+why = "sous blocks the raw log path of a pod: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.kubectl-raw-node-log]
+program = "kubectl"
+words = ["get"]
+arg = "*/containerLogs/*"
+why = "sous blocks the log path of a node: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.kubectl-raw-node-pod-files]
+program = "kubectl"
+words = ["get"]
+arg = "*/proxy/logs/pods/*"
+why = "sous blocks the pod log files of a node: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.kubectl-raw-node-container-files]
+program = "kubectl"
+words = ["get"]
+arg = "*/proxy/logs/containers/*"
+why = "sous blocks the container log files of a node: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.kubectl-cluster-dump]
+program = "kubectl"
+words = ["cluster-info", "dump"]
+why = "sous blocks kubectl cluster-info dump: it prints raw pod logs, which can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.kubectl-attach]
+program = "kubectl"
+words = ["attach"]
+why = "sous blocks kubectl attach: it prints the raw output of a pod, which can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+# The same for microk8s.kubectl, which the guard sees as another program.
+[guard.block_commands.microk8s-kubectl-logs]
+program = "microk8s.kubectl"
+words = ["logs"]
+why = "sous blocks microk8s.kubectl logs: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.microk8s-kubectl-raw-log]
+program = "microk8s.kubectl"
+words = ["get"]
+arg = "*/pods/*/log*"
+why = "sous blocks the raw log path of a pod: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.microk8s-kubectl-raw-node-log]
+program = "microk8s.kubectl"
+words = ["get"]
+arg = "*/containerLogs/*"
+why = "sous blocks the log path of a node: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.microk8s-kubectl-raw-node-pod-files]
+program = "microk8s.kubectl"
+words = ["get"]
+arg = "*/proxy/logs/pods/*"
+why = "sous blocks the pod log files of a node: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.microk8s-kubectl-raw-node-container-files]
+program = "microk8s.kubectl"
+words = ["get"]
+arg = "*/proxy/logs/containers/*"
+why = "sous blocks the container log files of a node: a raw pod log can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.microk8s-kubectl-cluster-dump]
+program = "microk8s.kubectl"
+words = ["cluster-info", "dump"]
+why = "sous blocks microk8s.kubectl cluster-info dump: it prints raw pod logs, which can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
+[guard.block_commands.microk8s-kubectl-attach]
+program = "microk8s.kubectl"
+words = ["attach"]
+why = "sous blocks microk8s.kubectl attach: it prints the raw output of a pod, which can hold a password. Read pod logs with docs/scripts/kube_logs.sh of ops-infras."
+
 # Sous sandbox grants (D62, D-guard-config): everything a worker, reviewer or
 # lookup session may reach beyond the engine's fixed core. The core is not in
 # this list: the task's worktree and its git deny set, the sous state, Claude
