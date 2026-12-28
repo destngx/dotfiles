@@ -20,7 +20,9 @@ Never `--allow-write` a second repo whose change goes to GitHub. A hand-over car
 
 ## 2. Done checks and verify commands are provable before landing
 
-The worker proves every check in its own sandbox at its own head. A check on `origin/main`, a merged PR, a deploy or `gh` cannot pass before landing, and the worker holds no GitHub credential. Write what the branch shows instead.
+The worker proves every check but a full suite in its own sandbox at its own head. A check on `origin/main`, a merged PR, a deploy or `gh` cannot pass before landing, and the worker holds no GitHub credential. Write what the branch shows instead.
+
+Put the full suites in a check of their own, such as `N. command: pnpm nx run sous:test exits 0; the reviewer runs it`. The worker can leave a full suite to the reviewer only when the check names the whole command, its nx target (such as `sous:test`) or every verify command; a check that names one test does not allow it. The worker leaves that check to the reviewer and proves the others with the tests of its change. Never ask the worker for a full run.
 
 A task that carries existing commits checks its branch:
 
@@ -82,7 +84,7 @@ On 2026-12-23 a draft made a word search smarter, when the root cause was that s
 - [ ] One repo. No `--allow-write` of a second repo whose change goes to GitHub; that change has its own draft in the same Approve.
 - [ ] A dotfiles draft bound for GitHub carries `--machine destnguyxns-macbook-air` and base `main`.
 - [ ] One `--branch` and one PR.
-- [ ] Every done check and `--verify` runs in the worker's sandbox at its head, with no `origin/main` state, merged PR, deploy or `gh`.
+- [ ] Every done check and `--verify` can run in the worker's sandbox at its head, with no `origin/main` state, merged PR, deploy or `gh`.
 - [ ] Carried commits: the done list has the `git log` and `git diff` checks above, and `--write` holds every path from `git show --ignore-submodules=none --stat`.
 - [ ] `--write` includes `docs/<app>/` when documented behaviour changes.
 - [ ] One commit on the base by default. When the owner's requirement asks for N commits, the brief has `--commits N` and a done check for exactly N commits.

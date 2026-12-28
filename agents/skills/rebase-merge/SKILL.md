@@ -192,8 +192,8 @@ with the script: prepare force-pushes the branch, and a rerun never force-pushes
    cannot both hold, or the right answer is a product choice, stop and ask (`sous task ask`) instead of picking a
    side. Then `git add` the file and `git rebase --continue`. Never use `-X ours`, `-X theirs` or
    `git checkout --ours/--theirs` to make a conflict go away.
-4. **Verify.** Rerun every verify command from the brief, plus the repo's checks for the projects the branch and
-   `main`'s new commits touch, from the worktree root. Do not report a red branch.
+4. **Verify.** Run the tests of your change and of the files the conflict touched, from the worktree root. The
+   reviewer runs every verify command in full at the new head. Do not report a red branch.
 5. **Push without force.** The rebased branch no longer fast-forwards from its pushed copy, so it cannot go onto
    the old branch name without a force. Keep the local branch name and push the rebased head to a new remote
    branch, leaving the old one alone. The new name is the first of `<branch>-rebased`, `<branch>-rebased-2`,
