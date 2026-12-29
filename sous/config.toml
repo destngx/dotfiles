@@ -90,9 +90,11 @@ hook_inputs = [
 ]
 # The parts of a git directory no session writes, relative to it.
 git_internals = [
-  "config", "hooks", "config.worktree", "commondir",
-  "modules/**/config", "modules/**/hooks",
+  "config", "hooks", "config.worktree", "commondir", "objects/info/alternates",
+  "modules/**/config", "modules/**/hooks", "modules/**/commondir",
+  "modules/**/gitdir", "modules/**/config.worktree", "modules/**/objects/info/alternates",
   "worktrees/*/commondir", "worktrees/*/gitdir", "worktrees/*/config.worktree",
+  "worktrees/*/modules/**/commondir",
 ]
 # File names that hold credentials; one git does not track stays closed.
 secret_names = [
