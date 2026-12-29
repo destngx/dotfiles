@@ -533,6 +533,47 @@ check_hooks() {
 test_gc_runs_no_hook_of_the_worktree() { check_hooks gc }
 test_rm_runs_no_hook_of_the_worktree() { check_hooks rm -y -D topic }
 
+# Runs gwf $2... in the clone with hooks turned off the way sous does it, by a hooks path below a file, where git
+# cannot resolve a path. The repo's own hooks path names live hooks in the clone and in the worktree.
+gwf_with_hooks_off() {
+  local name=$1 dir
+  shift
+  for dir in "$T/clone" "$WT"; do
+    mkdir -p -- "$dir/.husky"
+    print '*' >"$dir/.husky/.gitignore"
+    print -rl -- '#!/bin/sh' "echo ran >>${(q)T}/hooks-ran" >"$dir/.husky/post-checkout"
+    chmod +x "$dir/.husky/post-checkout"
+    cp -- "$dir/.husky/post-checkout" "$dir/.husky/reference-transaction"
+    cp -- "$dir/.husky/post-checkout" "$dir/.husky/post-index-change"
+  done
+  command git -C "$T/clone" config core.hooksPath .husky || return
+  print x >"$T/file"
+  local -x GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=$T/file/no-hooks
+  (cd -- "$T/clone" && gwf "$@") </dev/null >"$T/out" 2>&1
+  assert_ok $? "gwf $name" || return
+  [[ ! -e $T/hooks-ran ]] || fail "gwf $name ran a hook"
+}
+
+test_create_works_with_a_hooks_path_below_a_file() {
+  setup no-hooks-create || return
+  gwf_with_hooks_off create create feat/new || return
+  assert_dir "$T/clone-worktrees/new" "the new worktree" && assert_branch feat/new "the new branch"
+}
+
+test_rm_works_with_a_hooks_path_below_a_file() {
+  setup no-hooks-rm || return
+  land_rebased || return
+  gwf_with_hooks_off rm rm -y -D topic || return
+  assert_no_dir "$WT" "worktree" && assert_no_branch feat/topic "local branch"
+}
+
+test_gc_works_with_a_hooks_path_below_a_file() {
+  setup no-hooks-gc || return
+  land_rebased && upstream_gone || return
+  gwf_with_hooks_off gc gc -y -D || return
+  assert_no_dir "$WT" "worktree" && assert_no_branch feat/topic "local branch"
+}
+
 # Checks out a second worktree and points its HEAD at the branch, as its session can with git alone.
 hijack_branch() {
   setopt local_options err_return
