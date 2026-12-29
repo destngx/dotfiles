@@ -1232,6 +1232,295 @@ test_hooks_of_the_user_and_the_primary_checkout_still_run() {
   done
 }
 
+# Puts live hooks where the repo's own hooks path names them, as in a repo with husky: in the worktree and in the
+# primary checkout. A case that turns hooks off then shows that none of them ran.
+setup_husky() {
+  setup "$1"
+  fixture_begin
+  echo .husky >>"$T/primary/.git/info/exclude"
+  write_hooks "$T/wt/.husky"
+  write_hooks "$T/primary/.husky"
+  advance_main other.txt other
+  git -C "$T/primary" config core.hooksPath .husky
+  # Origin is a folder here, so git reads the user's config there too, which it does not for a real remote.
+  git -C "$T/origin.git" config core.hooksPath /dev/null
+  rm -f "$T/hooks-ran"
+  fixture_end
+}
+
+# Sets $sous_env to the variables that sous sets for step $2, for env; the other arguments name the submodules of the
+# repo. $1 is main for the settings of its first landing code, next for those of the code after it, and reversed for
+# those of next the other way round and with submodules hidden in every step, as nothing may hang on the order or the
+# count. Sous turns hooks off with a path below its own program file, where no folder can ever be.
+sous_environment() {
+  local kind="$1" step="$2" pairs i n=0 name
+  shift 2
+  [[ -e "$T/sous" ]] || cp "$T/bin/pnpm" "$T/sous"
+  sous_env=()
+  pairs=("core.hooksPath=$T/sous/no-hooks")
+  if [[ "$kind" != main ]]; then
+    sous_env+=(GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1)
+    pairs+=(core.fsmonitor=false submodule.recurse=false fetch.recurseSubmodules=false push.recurseSubmodules=no)
+    [[ "$kind/$step" == next/prepare || "$kind/$step" == next/land ]] || pairs+=(diff.ignoreSubmodules=all)
+  fi
+  for name; do
+    case "$step" in
+      prepare) pairs+=("submodule.$name.ignore=none") ;;
+      cleanup) [[ "$kind" == main ]] || pairs+=("submodule.$name.ignore=all") ;;
+    esac
+  done
+  for ((i = 0; i < ${#pairs[@]}; i++)); do
+    n=$i
+    [[ "$kind" != reversed ]] || n=$((${#pairs[@]} - 1 - i))
+    sous_env+=("GIT_CONFIG_KEY_$n=${pairs[i]%%=*}" "GIT_CONFIG_VALUE_$n=${pairs[i]#*=}")
+  done
+  sous_env+=("GIT_CONFIG_COUNT=${#pairs[@]}")
+}
+
+# Runs the script in folder $1 as run does, with the variables of $sous_env set too.
+run_as_sous() {
+  local dir="$1"
+  shift
+  out="$(cd "$dir" && env "${sous_env[@]}" PATH="$T/bin:$PATH" REBASE_MERGE_POLL_SECONDS=1 \
+    REBASE_MERGE_DEPLOY_TIMEOUT=2 bash "$SCRIPT" "$@" 2>&1)"
+  code=$?
+}
+
+assert_no_hook_ran() { [[ ! -e "$T/hooks-ran" ]] || fail "$1 ran hooks: $(sort -u "$T/hooks-ran" | paste -sd ' ' -)"; }
+
+assert_landed_and_gone() {
+  assert_eq "$(git -C "$T/origin.git" rev-parse main)" "$1" "origin's main" || return
+  assert_eq "$(git -C "$T/primary" rev-parse main)" "$1" "main of the primary checkout" || return
+  [[ ! -e "$T/wt" ]] || fail "the worktree is still there" || return
+  ! git -C "$T/primary" show-ref -q --verify refs/heads/feat/x || fail "local branch still exists" || return
+  ! git -C "$T/origin.git" show-ref -q --verify refs/heads/feat/x || fail "remote branch still exists"
+}
+
+# Lands feat/x with the settings $1 of sous, each step from the folder where sous starts it. Sous takes the worktree
+# away with git before it calls cleanup, a person's own cleanup does not: $2 is sous or script.
+check_landing_by_sous() {
+  local kind="$1" remover="$2" step tip
+  setup_husky "sous-$kind-$remover"
+  for step in prepare land; do
+    sous_environment "$kind" "$step"
+    run_as_sous "$T/wt" "$step" feat/x --base main
+    assert_eq "$code" 0 "exit code of $step ($out)" || return
+    [[ "$out" != *hooks_off=* ]] || fail "$step names hooks that sous had off already" || return
+  done
+  tip="$(git -C "$T/wt" rev-parse feat/x)"
+  sous_environment "$kind" cleanup
+  if [[ "$remover" == sous ]]; then
+    env "${sous_env[@]}" git -C "$T/primary" worktree remove "$T/wt" || fail "git kept the worktree" || return
+  fi
+  run_as_sous "$T/primary" cleanup feat/x --base main
+  assert_eq "$code" 0 "exit code of cleanup ($out)" || return
+  [[ "$remover" == sous ]] || assert_contains "$out" "worktree_removed=$T/wt" "says what it removed" || return
+  assert_no_hook_ran "a landing" || return
+  assert_landed_and_gone "$tip" || return
+  printf READY >"$T/vercel-state"
+  sous_environment "$kind" deploy
+  run_as_sous "$T/primary" deploy "$tip"
+  assert_eq "$code" 0 "exit code of deploy ($out)" || return
+  assert_contains "$out" "deploy.apps/site=READY" "the deploy"
+}
+
+# The bug this guards: git refuses to say where a path below a file lies, and the script stopped there, so no landing
+# by sous went through.
+test_lands_with_the_hooks_path_of_sous() { check_landing_by_sous main script; }
+test_lands_with_the_hooks_path_of_sous_after_sous_removed_the_worktree() { check_landing_by_sous main sous; }
+test_lands_with_the_whole_environment_of_sous() { check_landing_by_sous next script; }
+test_lands_with_the_whole_environment_of_sous_after_sous_removed_the_worktree() { check_landing_by_sous next sous; }
+test_lands_with_the_environment_of_sous_in_another_order() {
+  check_landing_by_sous reversed script && check_landing_by_sous reversed sous
+}
+
+# The commit on the branch differs from main in the submodule alone, which .gitmodules and some settings of sous hide.
+test_the_environment_of_sous_drops_no_submodule_change() {
+  local kind
+  for kind in main next reversed; do
+    setup "sous-submodule-$kind"
+    hide_submodule lib
+    commit_with_submodule lib
+    advance_main feature.txt feature
+    sous_environment "$kind" prepare lib
+    run_as_sous "$T/wt" prepare feat/x --base main
+    assert_eq "$code" 0 "exit code of prepare ($kind: $out)" || return
+    assert_contains "$out" "commits=1" "commit count" || return
+    sous_environment "$kind" land lib
+    run_as_sous "$T/wt" land feat/x --base main
+    assert_eq "$code" 0 "exit code of land ($kind: $out)" || return
+    assert_eq "$(git -C "$T/origin.git" rev-parse main:lib)" "$LIB_NEW" "submodule on main" || return
+    git -C "$T/wt" update-index --cacheinfo "160000,$LIB_OLD,lib"
+    run_as_sous "$T/wt" land feat/x --base main
+    assert_eq "$code" 2 "exit code with a staged submodule ($kind)" || return
+    assert_contains "$out" $'M\tlib' "lists the submodule" || return
+  done
+}
+
+# Gives core.hooksPath the value $2 in one of the ways git reads it, and sets $sous_env to the variables it takes.
+set_hooks_path() {
+  sous_env=(HOOKS_FROM="$1")
+  case "$1" in
+    repo) git -C "$T/primary" config core.hooksPath "$2" ;;
+    user)
+      git -C "$T/primary" config --unset-all core.hooksPath || true
+      git config --file "$T/user-config" core.hooksPath "$2"
+      sous_env+=("GIT_CONFIG_GLOBAL=$T/user-config")
+      ;;
+    count) sous_env+=(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath "GIT_CONFIG_VALUE_0=$2") ;;
+    # git -c hands its settings to the programs it starts in this variable, such as those of an alias.
+    option) sous_env+=("GIT_CONFIG_PARAMETERS='core.hooksPath=$2'") ;;
+  esac
+}
+
+# Lands feat/x with hooks path $2, set in the way $1. hooks_off must name $3, or not be there when $3 is empty.
+check_no_hook_runs() {
+  local from="$1" path="$2" off="$3" step what tip
+  what="hooks path '$path' from $from"
+  set_hooks_path "$from" "$path"
+  for step in prepare land cleanup; do
+    [[ "$step" != cleanup ]] || tip="$(git -C "$T/wt" rev-parse feat/x)"
+    run_as_sous "$([[ "$step" == cleanup ]] && echo "$T/primary" || echo "$T/wt")" "$step" feat/x
+    assert_eq "$code" 0 "exit code of $step, $what ($out)" || return
+    assert_no_hook_ran "$step, $what," || return
+    if [[ -z "$off" ]]; then
+      [[ "$out" != *hooks_off=* ]] || fail "$step says that hooks are off, $what: $out" || return
+    else
+      assert_contains "$out"$'\n' "hooks_off=$off"$'\n' "$step says which hooks are off, $what" || return
+    fi
+  done
+  assert_landed_and_gone "$tip"
+}
+
+# Each path once from the config of the repo, and one of them from every other setting.
+test_hooks_path_that_holds_no_hooks_lands() {
+  local n=0 path from
+  while read -r from path; do
+    setup_husky "no-hooks-$((n += 1))"
+    echo x >"$T/base-file"
+    [[ -z "$path" || "$path" == /* ]] || path="$T/$path"
+    check_no_hook_runs "$from" "$path" "" || return
+  done <<'PATHS'
+repo missing
+repo missing/below/it
+repo base-file/no-hooks
+repo base-file/a/b/c
+repo base-file
+repo /dev/null
+repo /dev/null/no-hooks
+repo
+user base-file/no-hooks
+count base-file/no-hooks
+option base-file/no-hooks
+PATHS
+}
+
+test_hooks_path_inside_the_worktree_stays_unused_in_every_spelling() {
+  local n=0 from path off
+  while read -r from path off; do
+    setup_husky "inside-$((n += 1))"
+    # Without these, only a hook of the worktree itself can answer to a relative path.
+    rm -rf "$T/primary/.husky"
+    ln -s "$T/wt/.husky" "$T/link"
+    ln -s "$T/wt" "$T/link-to-wt"
+    ln -s "$T/wt/base.txt" "$T/link-to-file"
+    check_no_hook_runs "$from" "${path/#T/$T}" "$T/wt/$off" || return
+  done <<'PATHS'
+repo .husky .husky
+repo T/bin/../wt/./.husky .husky
+repo T/link .husky
+repo T/link-to-wt/.husky .husky
+repo ../link .husky
+repo T/wt/not-there/hooks not-there/hooks
+repo T/wt/base.txt/no-hooks/x base.txt
+repo base.txt/no-hooks base.txt
+repo T/link-to-file/no-hooks base.txt
+user T/wt/.husky .husky
+count T/wt/.husky .husky
+option T/wt/.husky .husky
+PATHS
+}
+
+# The fetch of cleanup runs in the primary checkout and starts a hook when main moved, before the worktree is gone.
+test_cleanup_fetches_without_the_hooks_of_the_worktree() {
+  local from
+  for from in repo count option; do
+    setup_husky "cleanup-fetch-$from"
+    set_hooks_path "$from" "$T/wt/.husky"
+    run_as_sous "$T/wt" prepare feat/x
+    run_as_sous "$T/wt" land feat/x
+    assert_eq "$code" 0 "exit code of land ($out)" || return
+    advance_main later.txt later
+    run_as_sous "$T/primary" cleanup feat/x
+    assert_eq "$code" 0 "exit code of cleanup ($out)" || return
+    assert_no_hook_ran "cleanup, with the hooks path from $from," || return
+  done
+}
+
+test_hooks_of_the_user_run_from_every_setting() {
+  local from
+  for from in repo user count option; do
+    setup_husky "user-hooks-$from"
+    write_hooks "$T/user-hooks"
+    set_hooks_path "$from" "$T/user-hooks"
+    run_as_sous "$T/wt" prepare feat/x
+    assert_eq "$code" 0 "exit code ($out)" || return
+    [[ "$out" != *hooks_off=* ]] || fail "the hooks are off ($from)" || return
+    assert_contains "$(cat "$T/hooks-ran")" "$T/user-hooks/pre-rebase" "the rebase hook ($from)" || return
+    assert_contains "$(cat "$T/hooks-ran")" "$T/user-hooks/pre-push" "the push hook ($from)" || return
+  done
+}
+
+# Only a path below a file is known to hold no hooks. Whatever else git cannot resolve could hold some, or lie in the
+# worktree.
+test_another_error_of_git_about_the_hooks_path_stops_the_script() {
+  local kind path want step before
+  for kind in loop closed; do
+    setup_husky "hooks-error-$kind"
+    if [[ "$kind" == loop ]]; then
+      ln -s loop-b "$T/loop-a"
+      ln -s loop-a "$T/loop-b"
+      path="$T/loop-a/hooks" want="nested symlinks"
+    else
+      [[ "$(id -u)" != 0 ]] || skip "root can read every folder"
+      # Opened again at the end of the case, or the fixtures could not be removed.
+      trap 'chmod 700 "$T/closed"' EXIT
+      mkdir -m 000 "$T/closed"
+      path="$T/closed/hooks" want="Permission denied"
+    fi
+    before="$(git -C "$T/origin.git" for-each-ref)"
+    for step in prepare land cleanup; do
+      set_hooks_path count "$path"
+      run_as_sous "$T/wt" "$step" feat/x
+      assert_eq "$code" 128 "exit code of $step ($kind: $out)" || return
+      assert_contains "$out" "$want" "the words of git" || return
+    done
+    assert_eq "$(git -C "$T/origin.git" for-each-ref)" "$before" "origin" || return
+    [[ -d "$T/wt" ]] || fail "the worktree is gone" || return
+    assert_no_hook_ran "a landing that stopped" || return
+  done
+}
+
+# As above, with a git that fails at that one question for a reason of its own.
+test_a_failing_git_at_the_hooks_path_stops_the_script() {
+  local words
+  for words in "fatal: out of memory" "fatal: Invalid path '/x': Not a directory (maybe)"; do
+    setup_husky "hooks-git-${#words}"
+    {
+      echo '#!/usr/bin/env bash'
+      echo '[[ "$*" != *"--path-format=absolute --git-path hooks"* ]] || {'
+      printf '  echo %q >&2\n  exit 42\n}\n' "$words"
+      printf 'exec %q "$@"\n' "$(command -v git)"
+    } >"$T/bin/git"
+    chmod +x "$T/bin/git"
+    sous_environment next prepare
+    run_as_sous "$T/wt" prepare feat/x
+    assert_eq "$code" 42 "exit code ($out)" || return
+    assert_contains "$out" "$words" "the words of git" || return
+    ! git -C "$T/origin.git" show-ref -q --verify refs/heads/feat/x || fail "the branch was pushed" || return
+  done
+}
+
 # The bug this guards: a setup whose clone failed went on, and its later git commands ran in the repo around the
 # fixtures. Here that repo is a throwaway one, with nothing but the stop itself to protect it.
 test_failed_setup_stops_before_the_next_git_command() {

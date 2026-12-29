@@ -68,8 +68,10 @@ session's work, or an attempt to run something. Never run git, not even `git sta
 sandbox, since that is what the check prevents.
 
 Hooks: when the repo's hooks path (`core.hooksPath`) lies inside the worktree, such as `.husky`, the script does not
-run those hooks and prints `hooks_off=<path>`. Run the checks they hold yourself. Hooks of the user and of the primary
-checkout do run.
+run those hooks and prints `hooks_off=<path>`. Run the checks they hold yourself. That holds for a path through a
+symlink, a relative path, and one below a file of the worktree too. Hooks of the user and of the primary checkout do
+run. A hooks path where no folder is, such as one below a file, holds no hooks: sous turns hooks off that way, and the
+script goes on without any. When git cannot resolve the path for another reason, the script stops with git's message.
 
 ## Steps
 

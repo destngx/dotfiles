@@ -17,7 +17,8 @@
 # The base defaults to origin's default branch (refs/remotes/origin/HEAD), or main when origin/HEAD is not set.
 # prepare, land and cleanup print base=<branch> first. The keys old_main and main hold the base's old and new tips.
 # land prints sous_update=<sha> when the landing changed sous on the default branch. hooks_off=<dir> says that the
-# git hooks of the repo lie inside the worktree and did not run.
+# git hooks of the repo lie inside the worktree and did not run. A hooks path where no folder is holds no hooks, so
+# the script goes on without any.
 #
 # Exit codes:
 #   0 done            1 usage or unexpected error   2 precondition not met   3 rebase conflict
@@ -121,10 +122,37 @@ is_inside() {
   return 1
 }
 
+# Prints where the hooks folder of the git command in the arguments lies, with every symlink followed. Fails with the
+# code and the words of git when git cannot tell.
+#
+# git stops at a path below a file, such as /dev/null/no-hooks, which callers use to turn hooks off, sous among them.
+# No folder can be there, so this prints the place of that file: a file in the worktree is one that its session can
+# replace with a folder at any time.
+hooks_folder() {
+  local path found words code
+  path="$("$@" rev-parse --git-path hooks/x)" || return
+  path="${path%/x}"
+  # With an empty hooks path git looks for hooks in the root folder, and cannot resolve the path either.
+  [[ -n "$path" ]] || { echo /; return; }
+  until found="$("$@" rev-parse --path-format=absolute --git-path hooks 2>/dev/null)"; do
+    code=0
+    words="$(LC_ALL=C "$@" rev-parse --path-format=absolute --git-path hooks 2>&1 >/dev/null)" || code=$?
+    if [[ "$words" != *"fatal: Invalid path '"*"': Not a directory" || "$path" != */* ]]; then
+      printf '%s\n' "$words" >&2
+      return "$((code ? code : 1))"
+    fi
+    path="${path%/*}"
+    set -- "$@" -c "core.hooksPath=$path"
+  done
+  printf '%s\n' "$found"
+}
+
 # Turns git hooks off for the git commands after this one, those of other programs too.
 turn_hooks_off() {
   local n="${GIT_CONFIG_COUNT:-0}"
   export "GIT_CONFIG_KEY_$n=core.hooksPath" "GIT_CONFIG_VALUE_$n=/dev/null" "GIT_CONFIG_COUNT=$((n + 1))"
+  # The settings of a git -c around this script are in this variable, and win over the ones above.
+  [[ -z "${GIT_CONFIG_PARAMETERS:-}" ]] || export GIT_CONFIG_PARAMETERS="$GIT_CONFIG_PARAMETERS 'core.hooksPath=/dev/null'"
 }
 
 # Goes to the primary checkout and sets $primary to it, so that no later command runs in the caller's folder: gh,
@@ -136,7 +164,7 @@ enter_primary() {
   [[ -n "$primary" ]] || die 2 "not inside a git repository"
   cd "$primary"
   CALLER_GIT=(git)
-  hooks="$(git rev-parse --path-format=absolute --git-path hooks)"
+  hooks="$(hooks_folder git)"
   while IFS= read -r linked; do
     is_inside "$hooks" "$linked" || continue
     turn_hooks_off
@@ -247,7 +275,7 @@ guard_worktree() {
     die 2 "$refused it holds another repo, $nested; move a clone away, or run git submodule deinit for a submodule"
 
   WGIT=(git -C "$wt" "--git-dir=$record" "--work-tree=$wt" -c submodule.recurse=false -c core.fsmonitor=false)
-  hooks="$("${WGIT[@]}" rev-parse --path-format=absolute --git-path hooks)"
+  hooks="$(hooks_folder "${WGIT[@]}")"
   if is_inside "$hooks" "$wt"; then
     WGIT+=(-c core.hooksPath=/dev/null)
     kv hooks_off "$hooks"
