@@ -37,6 +37,40 @@ When a repo has no such rule, the push asks the user first. The monorepo's `main
 deleting `main` on the server. The script's tests are in `scripts/rebase-merge.test.sh`. Run them with `bash` after
 changing the script.
 
+### Which folder it works in
+
+By default prepare, land and cleanup find the worktree by its branch. Any session can point the `HEAD` of its own
+worktree at that branch, so when you know the folder, name it: `--worktree <path>`. The script then works in that
+folder alone and refuses (exit 2) when the branch is checked out in another one instead. Without the option it
+refuses when more than one worktree is on the branch, and lists them. With the option prepare and land go on in the
+folder you named; cleanup still stops (exit 8), because git cannot delete a branch that a second worktree is on.
+
+Run it from the primary checkout when the worktree is not in a place of `gwf` (`<repo>-worktrees/<dir>`) or inside the
+repo, for example with `GWT_ROOT` set. In those two places the script finds the repo by the place of the folder you
+call it from. Elsewhere it has to believe the `.git` there, which another session may have changed.
+
+### Which worktrees it refuses
+
+The script runs with the user's rights, outside any sandbox, and another session may have written the worktree. git
+starts the programs that a repo's config names, so a repo inside the worktree, or a swapped `.git`, could run
+anything. prepare, land and cleanup therefore check the folder before they touch it and exit 2 with
+`refusing <path>` and the reason. Nothing was changed. The same check is in `gwf gc` and `gwf rm`.
+
+| Reason in the message | How to clear it |
+| --- | --- |
+| `it holds another repo, <path>`: a `.git` in any case of letters below the root, such as a submodule that was initialized, a clone, or a package in `node_modules` that ships one | `git submodule deinit <path>` for a submodule, move a clone out of the worktree, delete the package's `.git` or install again |
+| `its .git is not the pointer git wrote`: the `.git` at the root was replaced or lost, or holds a relative path (`worktree.useRelativePaths`) | A relative path: `git worktree repair --no-relative-paths <path>` from the primary checkout. A lost file: `git worktree repair <path>` from there. Anything else: a session changed it, so ask the user |
+| `commondir does not name the repo` or `config.worktree sets more than a sparse checkout` | A session changed git's own record of the worktree. Ask the user |
+| `it could not be searched for other repos` | Make the folder readable. `find <path> -mindepth 2 -iname .git` names it |
+
+Clear only what your own session made. When you did not make it, report the message and ask: it may be another
+session's work, or an attempt to run something. Never run git, not even `git status`, in a refused worktree outside a
+sandbox, since that is what the check prevents.
+
+Hooks: when the repo's hooks path (`core.hooksPath`) lies inside the worktree, such as `.husky`, the script does not
+run those hooks and prints `hooks_off=<path>`. Run the checks they hold yourself. Hooks of the user and of the primary
+checkout do run.
+
 ## Steps
 
 1. **Squash to one commit.** The branch lands as one commit, so squash it before prepare rebases it and the land
@@ -63,7 +97,7 @@ changing the script.
 2. **Prepare.** From the branch's worktree (or from anywhere, naming the branch):
 
    ```sh
-   bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.sh prepare [branch] [--base <branch>]
+   bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.sh prepare [branch] [--base <branch>] [--worktree <path>]
    ```
 
    It refuses a dirty worktree, a branch with no commits and a branch in the primary checkout (exit 2). A change
@@ -74,7 +108,8 @@ changing the script.
    already on `main` is replayed and dropped when it turns out empty, so it can conflict where a plain rebase
    skipped it.
    - Exit 2 means a precondition failed. Report it. For uncommitted changes, ask the user to commit first. A
-     submodule counts even when `.gitmodules` hides it: the message says how to put one back that nobody changed.
+     staged submodule counts even when `.gitmodules` hides it: the message says how to put one back that nobody
+     changed. For `refusing <path>`, see "Which worktrees it refuses" above.
      For a merge commit on the branch, go back to step 1: the squash keeps the work made inside it, such as a solved
      conflict, and the rebase would drop it.
    - Exit 3 means the rebase conflicted. The script aborted it, so the branch is unchanged. Report the
@@ -89,7 +124,7 @@ changing the script.
 3. **Land.**
 
    ```sh
-   bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.sh land [branch] [--base <branch>]
+   bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.sh land [branch] [--base <branch>] [--worktree <path>]
    ```
 
    It pushes the branch tip to `main`. The push is a fast-forward or nothing, because there is no force. Then it
@@ -129,15 +164,18 @@ changing the script.
    checkout, so your shell is not inside the worktree being removed:
 
    ```sh
-   bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.sh cleanup <branch> [--base <branch>]
+   bash ~/.agents/skills/rebase-merge/scripts/rebase-merge.sh cleanup <branch> [--base <branch>] [--worktree <path>]
    ```
 
-   It refuses a branch that is not on `origin/main` (exit 6). It stops the worktree's Nx daemon, runs
-   `gwf rm -y -D <branch>` (or `git worktree remove` and `git branch -d` without `gwf`), and deletes the remote
-   branch. It pulls the primary checkout only when it is on `main` and clean. Otherwise it prints
+   It refuses a branch that is not on `origin/main` (exit 6). It stops the worktree's Nx daemon and prints
+   `nx_daemon_stopped=<pid>`: a process of the same user that the system shows as an Nx daemon with its folder
+   inside the worktree. It never runs the worktree's own `nx`. It then runs `gwf rm -y -D <path>` (or
+   `git worktree remove` and `git branch -d` without `gwf`), and deletes the remote branch. It pulls the primary checkout only when it is on `main` and clean. Otherwise it prints
    `pulled=skipped`, because another session is working there. Ignored files (`node_modules`, build output) go
    with the worktree, which is expected.
-   - Exit 8 means `gwf rm` skipped the worktree. For each process holding it, the script prints
+   - Exit 2 with `refusing <path>` means the worktree failed the check, and all of it is still there. See "Which
+     worktrees it refuses" above.
+   - Exit 8 means `gwf rm` skipped the worktree, or a second worktree is on the branch, which the message names. For each process holding it, the script prints
      `in_use=<pid> cwd=<dir> command=<command>`. Stop a process only if your own runs started it from this
      worktree's path (a dev server, a test engine). Then rerun cleanup. Never stop the user's processes or
      anything running from the primary checkout. If the worktree has uncommitted changes, or a process is not
