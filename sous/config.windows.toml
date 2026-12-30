@@ -41,9 +41,12 @@ hook_inputs = [
   "eslint.config.*", ".eslintrc*", ".prettierrc*", "prettier.config.*", "node_modules",
 ]
 git_internals = [
-  "config", "hooks", "config.worktree", "commondir",
-  "modules/**/config", "modules/**/hooks",
+  "config", "hooks", "config.worktree", "commondir", "objects/info/alternates",
+  "modules/**/config", "modules/**/hooks", "modules/**/commondir",
+  "modules/**/gitdir", "modules/**/config.worktree", "modules/**/objects/info/alternates",
   "worktrees/*/commondir", "worktrees/*/gitdir", "worktrees/*/config.worktree",
+  "worktrees/*/modules/**/commondir",
+  "remotes", "remotes/**", "branches", "branches/**",
 ]
 secret_names = [
   ".env*", "*.pem", "*.key", "*.p12", "*.pfx", "*.keystore",

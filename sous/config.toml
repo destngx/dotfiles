@@ -95,6 +95,7 @@ git_internals = [
   "modules/**/gitdir", "modules/**/config.worktree", "modules/**/objects/info/alternates",
   "worktrees/*/commondir", "worktrees/*/gitdir", "worktrees/*/config.worktree",
   "worktrees/*/modules/**/commondir",
+  "remotes", "remotes/**", "branches", "branches/**",
 ]
 # File names that hold credentials; one git does not track stays closed.
 secret_names = [
