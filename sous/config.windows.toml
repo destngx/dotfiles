@@ -39,6 +39,9 @@ hook_inputs = [
   "package.json", ".lintstagedrc*", "lint-staged.config.*", "lefthook*", ".lefthook*",
   ".pre-commit-config.yaml", ".simple-git-hooks*", ".huskyrc*", "commitlint.config.*", ".commitlintrc*",
   "eslint.config.*", ".eslintrc*", ".prettierrc*", "prettier.config.*", "node_modules",
+  "pnpm-workspace.yaml", ".pnpmfile.*", ".oxlintrc*", "oxlint.config.*", ".eslintignore", ".prettierignore",
+  "lint.mjs", "svelte.config.*", "vite.config.*", "postcss.config.*", ".postcssrc*",
+  "clock-waits.mjs", "on-demand.mjs", "plugin-components.mjs",
 ]
 git_internals = [
   "config", "hooks", "config.worktree", "commondir", "objects/info/alternates",

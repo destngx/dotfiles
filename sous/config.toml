@@ -83,10 +83,17 @@ hook_folders = [".husky", ".githooks"]
 # What a commit-hook runner reads: its config, the code eslint and prettier
 # load, node_modules. Protected in every checkout, a main checkout a session
 # works in included; only a session's own worktree or clone is left out.
+# An entry matches a file or folder name at any depth, never a path, so a
+# script is named whole. pnpm starts the hook, and the monorepo's lint.mjs
+# runs svelte-kit sync, which runs the Svelte, Vite and PostCSS configs; the
+# last three are what a Vite config there imports.
 hook_inputs = [
   "package.json", ".lintstagedrc*", "lint-staged.config.*", "lefthook*", ".lefthook*",
   ".pre-commit-config.yaml", ".simple-git-hooks*", ".huskyrc*", "commitlint.config.*", ".commitlintrc*",
   "eslint.config.*", ".eslintrc*", ".prettierrc*", "prettier.config.*", "node_modules",
+  "pnpm-workspace.yaml", ".pnpmfile.*", ".oxlintrc*", "oxlint.config.*", ".eslintignore", ".prettierignore",
+  "lint.mjs", "svelte.config.*", "vite.config.*", "postcss.config.*", ".postcssrc*",
+  "clock-waits.mjs", "on-demand.mjs", "plugin-components.mjs",
 ]
 # The parts of a git directory no session writes, relative to it.
 git_internals = [
