@@ -41,7 +41,7 @@ hook_inputs = [
   "eslint.config.*", ".eslintrc*", ".prettierrc*", "prettier.config.*", "node_modules",
   "pnpm-workspace.yaml", ".pnpmfile.*", ".oxlintrc*", "oxlint.config.*", ".eslintignore", ".prettierignore",
   "lint.mjs", "svelte.config.*", "vite.config.*", "postcss.config.*", ".postcssrc*",
-  "clock-waits.mjs", "on-demand.mjs", "plugin-components.mjs",
+  "clock-waits.mjs", "on-demand.mjs", "plugin-components.mjs", "highlight.js",
 ]
 git_internals = [
   "config", "hooks", "config.worktree", "commondir", "objects/info/alternates",
